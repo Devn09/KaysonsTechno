@@ -1,6 +1,8 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 4, 27 November 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries.
+Version 4.1, 27 November 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries.
+
+To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
 Replace the previous website files as a complete set (delete the old files first), keeping the repository's `.git` folder and the `CNAME` file. `GITHUB_DESKTOP_WINDOWS.md` describes the steps.
 
@@ -27,6 +29,8 @@ Scripts: `kaysons.js` runs on every page; `home.js` only on the home page.
 - Scroll chapters on the home page: the camera pulls out of the box, the statement fills in word by word, the product groups travel sideways, the example marking is read one part at a time, the works frame opens to full screen. The industries line drifts with scroll speed.
 - Everywhere: floating header, smooth wheel scrolling, pointer companion with labels, magnetic buttons, an ember under black photograph slots, reveal on scroll, page-to-page transition, live local time at the works.
 - With "reduce motion" switched on, or with JavaScript off, every page reads as plain stacked sections with all content visible. Each script feature is isolated, so one failing does not stop the rest.
+- Screen sizes: the design is sized in rem. Up to a 1440 x 768 window the root size is 16 px; above that it grows with the window, so a large monitor shows the same composition as a laptop. Keep new CSS in rem for the same reason.
+- Speed: the home scene measures its own frame time and lowers its detail on a slow device; if frames stay slow, wheel smoothing turns off and scrolling is left to the browser.
 
 ## Before publishing
 

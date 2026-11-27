@@ -23,17 +23,32 @@
   const session = store("sessionStorage");
   const sheetOpen = () => !!$(".sheet:target");
   const menuOpen = () => root.classList.contains("menu-open");
-  const headerHeight = () => parseFloat(getComputedStyle(root).getPropertyValue("--header")) || 84;
+  /* The stylesheet is sized in rem and grows on large screens, so pixel values are measured, never assumed. */
+  const unit = () => (parseFloat(getComputedStyle(root).fontSize) || 16) / 16;
+  let headerPx = 0;
+  const headerProbe = doc.createElement("i");
+  headerProbe.style.cssText = "position:fixed;left:0;top:0;width:0;height:var(--header);visibility:hidden;pointer-events:none";
+  const headerHeight = () => {
+    if (!headerPx) {
+      if (!headerProbe.isConnected && doc.body) doc.body.append(headerProbe);
+      headerPx = headerProbe.offsetHeight || 84 * unit();
+    }
+    return headerPx;
+  };
 
   /* ---- One frame loop for everything that follows the scroll or the pointer ---- */
-  const state = { y: window.scrollY, vy: 0, vh: window.innerHeight, vw: root.clientWidth, t: 0, dt: 0.016 };
+  const state = { y: window.scrollY, vy: 0, vh: window.innerHeight, vw: root.clientWidth, t: 0, dt: 0.016, u: unit(), ms: 16.7, slow: false };
   const subs = [];
   let dirty = true;
   let lastY = state.y;
   let lastT = performance.now();
   const frame = (now) => {
-    state.dt = Math.min(0.05, Math.max(0.001, (now - lastT) / 1000));
+    const elapsed = now - lastT;
+    state.dt = Math.min(0.05, Math.max(0.001, elapsed / 1000));
     lastT = now;
+    /* real frame time, smoothed; long gaps (a hidden tab) are not counted */
+    if (elapsed < 250) state.ms = lerp(state.ms, elapsed, 0.06);
+    state.slow = state.slow ? state.ms > 22 : state.ms > 31;
     state.t = now / 1000;
     state.y = window.scrollY;
     const changed = dirty || state.y !== lastY;
@@ -45,12 +60,12 @@
     requestAnimationFrame(frame);
   };
   const onFrame = (fn, always = false) => { subs.push({ fn, always }); dirty = true; };
-  window.addEventListener("resize", () => { state.vh = window.innerHeight; state.vw = root.clientWidth; dirty = true; });
+  window.addEventListener("resize", () => { state.vh = window.innerHeight; state.vw = root.clientWidth; state.u = unit(); headerPx = 0; dirty = true; });
   requestAnimationFrame(frame);
 
   /* ---- First screen: wait for the opening curtain on the first page of a visit ---- */
   const introActive = !root.classList.contains("seen") && !reduce;
-  const readyDelay = introActive ? 1350 : 60;
+  const readyDelay = introActive ? 1000 : 60;
   safe("entrance", () => {
     $$(".ln").forEach((line, i) => line.style.setProperty("--i", i));
     setTimeout(() => root.classList.add("is-ready"), readyDelay);
@@ -96,22 +111,28 @@
     });
   });
 
-  /* ---- Smooth scrolling for mouse wheels (touch and trackpad momentum stay native) ---- */
+  /* ---- Smooth scrolling for notched mouse wheels.
+          Touch, trackpads and free-spinning wheels already scroll smoothly and stay native;
+          so does everything when this device is not holding a steady frame rate. ---- */
   let glideTo = (y) => window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
   const smooth = fine && !reduce;
   safe("smooth scroll", () => {
     if (!smooth) return;
     let target = window.scrollY, current = window.scrollY, raf = 0, last = 0;
     const maxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; target = current = window.scrollY; };
     const step = (t) => {
       const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
       last = t;
-      current += (target - current) * (1 - Math.exp(-dt * 8.5));
+      current += (target - current) * (1 - Math.exp(-dt * 10));
       if (Math.abs(target - current) < 0.4) { current = target; raf = 0; }
       window.scrollTo(0, current);
       if (raf) raf = requestAnimationFrame(step);
     };
+    const apply = () => root.classList.toggle("smooth-js", !state.slow);
     glideTo = (y) => {
+      apply();
+      if (state.slow) { stop(); window.scrollTo({ top: y, behavior: "smooth" }); return; }
       target = clamp(y, 0, maxScroll());
       if (!raf) { current = window.scrollY; last = performance.now(); raf = requestAnimationFrame(step); }
     };
@@ -122,16 +143,31 @@
       }
       return false;
     };
-    root.classList.add("smooth-js");
+    /* a notched wheel reports whole clicks (multiples of 120); trackpads report small arbitrary amounts */
+    const notched = (event) => event.deltaMode === 1 ||
+      (typeof event.wheelDeltaY === "number" && event.wheelDeltaY !== 0 && Math.abs(event.wheelDeltaY) % 120 === 0);
+    let lastWheel = 0, gestureNotched = false;
+    apply();
     window.addEventListener("wheel", (event) => {
       if (event.ctrlKey || event.metaKey || sheetOpen() || menuOpen()) return;
       if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.timeStamp - lastWheel > 220) gestureNotched = notched(event);
+      lastWheel = event.timeStamp;
+      apply();
+      if (!gestureNotched || state.slow) { if (raf) stop(); return; }
       if (scrollsItself(event.target)) return;
       event.preventDefault();
-      const unit = event.deltaMode === 1 ? 36 : event.deltaMode === 2 ? window.innerHeight : 1;
-      glideTo((raf ? target : window.scrollY) + event.deltaY * unit);
+      const lines = event.deltaMode === 1 ? 36 : event.deltaMode === 2 ? window.innerHeight : 1;
+      /* on a tall window one click covers a little more ground, so chapters take the same number of clicks */
+      const gain = clamp(window.innerHeight / 820, 1, 1.7);
+      glideTo((raf ? target : window.scrollY) + event.deltaY * lines * gain);
     }, { passive: false });
     window.addEventListener("scroll", () => { if (!raf) { target = current = window.scrollY; } }, { passive: true });
+    /* dragging the scrollbar or using the keyboard takes over at once */
+    window.addEventListener("pointerdown", (event) => { if (raf && event.clientX >= root.clientWidth) stop(); }, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (raf && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) stop();
+    });
     doc.addEventListener("click", (event) => {
       const link = event.target.closest('a[href^="#"]');
       if (!link) return;
@@ -142,7 +178,7 @@
     });
   });
 
-  window.KAYSONS = { $, $$, clamp, lerp, reduce, fine, state, onFrame, safe, readyDelay, glideTo: (y) => glideTo(y) };
+  window.KAYSONS = { $, $$, clamp, lerp, reduce, fine, state, onFrame, safe, readyDelay, unit, headerHeight, glideTo: (y) => glideTo(y) };
 
   /* ---- Phone menu ---- */
   const menuBtn = $(".menu-btn");
@@ -205,6 +241,7 @@
     if (cursor) onFrame((st) => {
       /* the page moved under a still pointer: look again at what is beneath it */
       if (st.y !== seenY && x >= 0) { seenY = st.y; describe(doc.elementFromPoint(x, y)); }
+      if (Math.abs(cx - x) < 0.05 && Math.abs(cy - y) < 0.05) return;
       cx = lerp(cx, x, 0.24); cy = lerp(cy, y, 0.24);
       cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
     }, true);
@@ -216,12 +253,12 @@
     const rows = $$("[data-marquee]").map((el) => ({ el, track: $(".mq-track", el), x: 0, speed: 60 }));
     if (!rows.length) return;
     root.classList.add("mq-js");
-    onFrame(({ vy, dt, vh }) => {
+    onFrame(({ vy, dt, vh, u }) => {
       rows.forEach((row) => {
         const r = row.el.getBoundingClientRect();
         if (r.bottom < 0 || r.top > vh) return;
         const half = row.track.scrollWidth / 2;
-        row.speed = lerp(row.speed, 60 + clamp(vy, -2600, 2600) * 0.5, 0.08);
+        row.speed = lerp(row.speed, 60 * u + clamp(vy, -2600, 2600) * 0.5, 0.08);
         row.x -= row.speed * dt;
         if (row.x <= -half) row.x += half;
         if (row.x > 0) row.x -= half;

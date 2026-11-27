@@ -16,9 +16,10 @@
     const span = r.height - vh;
     return span > 1 ? clamp(-r.top / span, 0, 1) : 0;
   };
-  const headerHeight = () => parseFloat(getComputedStyle(root).getPropertyValue("--header")) || 84;
 
-  /* ================= The enclosure ================= */
+  /* ================= The enclosure =================
+     Drawn with small pre-rendered images (one per spark) rather than long stroked paths:
+     that is what keeps it smooth on a large monitor with built-in graphics. */
   safe("hero", () => {
     const hero = $(".hero");
     const stick = $(".hero-stick");
@@ -33,25 +34,82 @@
     const say = (text) => { if (hint) hint.textContent = text; };
     say(touch ? "Tap to ignite" : "Click to ignite");
 
-    let W = 0, H = 0, dpr = 1, top = 84;
+    /* ---- quality: starts full and steps down by itself if the device cannot hold a smooth frame rate ---- */
+    const LEVELS = [1, 0.7, 0.48, 0.3];
+    const BASE_PARTICLES = touch ? 520 : 1100;
+    const BASE_PIXELS = touch ? 1.3e6 : 3.4e6;
+    let level = 0, quality = 1, MAXP = BASE_PARTICLES, slowFrames = 0, settleUntil = performance.now() + 3000;
+
+    /* ---- geometry. U is the design scale (1 on a laptop, larger on a big monitor) ---- */
+    let W = 0, H = 0, dpr = 1, top = 84, U = 1;
     const box = { x: 0, y: 0, w: 1, h: 1, r: 22, k: 1 };
     let fw = 1, fh = 1;
-    const fullBox = () => { const m = W < 900 ? 12 : 16; return { x: m, y: top, w: W - 2 * m, h: H - top - m, r: 22 }; };
-    const smallBox = () => { const w = clamp(W * 0.24, 190, 360); const h = w * 0.66; return { x: (W - w) / 2, y: Math.max(top + 14, H * (W < 900 ? 0.15 : 0.17)), w, h, r: 12 }; };
+    const fullBox = () => { const m = (W < 900 ? 12 : 16) * U; return { x: m, y: top, w: W - 2 * m, h: H - top - m, r: 22 * U }; };
+    const smallBox = () => {
+      const w = clamp(Math.min(W * 0.24, H * 0.42), 190 * U, 360 * U), h = w * 0.66;
+      return { x: (W - w) / 2, y: Math.max(top + 14 * U, H * (W < 900 ? 0.15 : 0.17)), w, h, r: 12 * U };
+    };
     const setBox = (e) => {
       const a = fullBox(), b = smallBox();
       box.x = lerp(a.x, b.x, e); box.y = lerp(a.y, b.y, e); box.w = lerp(a.w, b.w, e); box.h = lerp(a.h, b.h, e); box.r = lerp(a.r, b.r, e);
-      fw = a.w; fh = a.h; box.k = box.w / a.w;
+      /* speeds are written in design pixels, so the box is measured in them too */
+      fw = a.w / U; fh = a.h / U; box.k = box.w / a.w;
     };
+    /* write a style value only when it has changed, so a still page costs nothing */
+    const lastVar = {};
+    const setVar = (name, value) => { if (lastVar[name] !== value) { lastVar[name] = value; stick.style.setProperty(name, value); } };
     const resize = () => {
-      dpr = Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 1.75);
-      W = stick.clientWidth; H = stick.clientHeight; top = headerHeight();
-      canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
+      W = stick.clientWidth; H = stick.clientHeight; top = K.headerHeight(); U = K.unit();
+      /* the words below the small box start a fixed gap under it, at any window size */
+      const sb = smallBox();
+      setVar("--sb", (sb.y + sb.h).toFixed(1) + "px");
+      const budget = BASE_PIXELS * (level ? quality + 0.1 : 1);
+      dpr = clamp(Math.min(window.devicePixelRatio || 1, touch ? 1.5 : 1.75, Math.sqrt(budget / Math.max(1, W * H))), 0.5, 2);
+      canvas.width = Math.max(1, Math.round(W * dpr)); canvas.height = Math.max(1, Math.round(H * dpr));
     };
 
-    /* particles live in box coordinates (0..1); speeds are pixels per second at full size */
-    const MAXP = touch ? 640 : 1500;
-    const AMBIENT = touch ? 46 : 110;
+    /* ---- pre-rendered pieces ---- */
+    const sprite = (w, h, paint) => { const c = document.createElement("canvas"); c.width = w; c.height = h; paint(c.getContext("2d"), w, h); return c; };
+    /* a spark in flight: a bright rounded bar inside a soft halo four times as wide */
+    const streakSprite = (rgb) => sprite(96, 24, (g, w, h) => {
+      const halo = g.createLinearGradient(0, 0, 0, h);
+      halo.addColorStop(0, `rgba(${rgb},0)`); halo.addColorStop(0.5, `rgba(${rgb},0.4)`); halo.addColorStop(1, `rgba(${rgb},0)`);
+      g.fillStyle = halo; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = "destination-in";
+      const ends = g.createLinearGradient(0, 0, w, 0);
+      ends.addColorStop(0, "rgba(0,0,0,0)"); ends.addColorStop(0.125, "rgba(0,0,0,1)"); ends.addColorStop(0.875, "rgba(0,0,0,1)"); ends.addColorStop(1, "rgba(0,0,0,0)");
+      g.fillStyle = ends; g.fillRect(0, 0, w, h);
+      g.globalCompositeOperation = "source-over";
+      const r = h / 8, y = h / 2, x0 = h / 2, x1 = w - h / 2;
+      g.fillStyle = `rgba(${rgb},1)`;
+      g.beginPath(); g.moveTo(x0, y - r); g.lineTo(x1, y - r); g.arc(x1, y, r, -Math.PI / 2, Math.PI / 2); g.lineTo(x0, y + r); g.arc(x0, y, r, Math.PI / 2, Math.PI * 1.5); g.fill();
+    });
+    /* a spark at rest, an ember, or a flash: a round glow */
+    const glowSprite = (size, stops) => sprite(size, size, (g) => {
+      const c = size / 2, grad = g.createRadialGradient(c, c, 0, c, c, c);
+      stops.forEach(([at, color]) => grad.addColorStop(at, color));
+      g.fillStyle = grad; g.fillRect(0, 0, size, size);
+    });
+    const BUCKETS = [
+      { min: 0.7, color: "255,246,222", width: 2.9, alpha: 1 },
+      { min: 0.44, color: "255,196,96", width: 2.5, alpha: 0.95 },
+      { min: 0.2, color: "255,106,31", width: 2.1, alpha: 0.88 },
+      { min: -1, color: "214,26,26", width: 1.7, alpha: 0.62 },
+    ];
+    BUCKETS.forEach((b) => {
+      b.streak = streakSprite(b.color);
+      b.dot = glowSprite(32, [[0, `rgba(${b.color},1)`], [0.22, `rgba(${b.color},1)`], [0.3, `rgba(${b.color},0.4)`], [1, `rgba(${b.color},0)`]]);
+    });
+    const emberSprite = glowSprite(32, [[0, "rgba(255,200,110,1)"], [0.16, "rgba(255,170,80,0.9)"], [0.4, "rgba(255,120,40,0.2)"], [1, "rgba(255,110,40,0)"]]);
+    const flashSprite = glowSprite(256, [[0, "rgba(255,224,170,0.75)"], [0.3, "rgba(255,120,40,0.32)"], [1, "rgba(225,6,19,0)"]]);
+    const floorSprite = sprite(2, 64, (g, w, h) => {
+      const warm = g.createLinearGradient(0, 0, 0, h);
+      warm.addColorStop(0, "rgba(225,6,19,0)"); warm.addColorStop(1, "rgba(225,6,19,0.11)");
+      g.fillStyle = warm; g.fillRect(0, 0, w, h);
+    });
+
+    /* ---- particles live in box coordinates (0..1); speeds are design pixels per second at full size ---- */
+    const AMBIENT = touch ? 46 : 100;
     const P = [];
     const heat = [new Float32Array(40), new Float32Array(40), new Float32Array(40), new Float32Array(40)];
     const rings = [];
@@ -60,13 +118,13 @@
 
     const add = (x, y, vx, vy, life, size, amb) => {
       if (P.length >= MAXP) { const i = P.findIndex((p) => !p.amb); if (i < 0) return; P[i] = P[P.length - 1]; P.pop(); }
-      P.push({ x, y, px: x, py: y, vx, vy, life, max: life, size, amb: !!amb, seed: rand() * 6.28 });
+      P.push({ x, y, vx, vy, life, max: life, size, amb: !!amb, seed: rand() * 6.28 });
     };
     const addAmbient = () => add(rand(), rand(), (rand() - 0.5) * 30, (rand() - 0.5) * 30, 4 + rand() * 6, 1.2 + rand() * 1.8, true);
     const crackles = [];
     const LINES = { 5: "Keep trying.", 10: "Still contained.", 20: "It was built for this.", 40: "Nothing gets out." };
     const ignite = (nx, ny, power) => {
-      const n = Math.round((touch ? 250 : 600) * power);
+      const n = Math.round((touch ? 230 : 520) * power * quality);
       for (let i = 0; i < n; i += 1) {
         const a = rand() * 6.2832;
         const sp = (80 + Math.pow(rand(), 2.3) * 1650) * (0.55 + 0.45 * power);
@@ -84,7 +142,8 @@
       }
     };
     const crackle = (x, y) => {
-      for (let i = 0; i < (touch ? 22 : 44); i += 1) {
+      const n = Math.round((touch ? 20 : 40) * quality);
+      for (let i = 0; i < n; i += 1) {
         const a = rand() * 6.2832, sp = 60 + Math.pow(rand(), 2) * 700;
         add(x, y, Math.cos(a) * sp, Math.sin(a) * sp, 0.3 + rand() * 0.9, 1 + rand() * 1.4);
       }
@@ -96,9 +155,10 @@
       if (!p.amb && energy > 0.04) {
         const cells = heat[side];
         const i = clamp(Math.floor(pos * cells.length), 0, cells.length - 1);
-        cells[i] = Math.min(1.7, cells[i] + energy * 0.6);
-        if (i > 0) cells[i - 1] = Math.min(1.7, cells[i - 1] + energy * 0.22);
-        if (i < cells.length - 1) cells[i + 1] = Math.min(1.7, cells[i + 1] + energy * 0.22);
+        const gain = 0.6 / Math.sqrt(quality);
+        cells[i] = Math.min(1.7, cells[i] + energy * gain);
+        if (i > 0) cells[i - 1] = Math.min(1.7, cells[i - 1] + energy * gain * 0.37);
+        if (i < cells.length - 1) cells[i + 1] = Math.min(1.7, cells[i + 1] + energy * gain * 0.37);
       }
       p.life *= 0.84;
     };
@@ -107,7 +167,6 @@
       const drag = Math.exp(-dt * 1.45);
       for (let i = P.length - 1; i >= 0; i -= 1) {
         const p = P[i];
-        p.px = p.x; p.py = p.y;
         if (p.amb) {
           p.vx += (rand() - 0.5) * 70 * dt; p.vy += (rand() - 0.5) * 70 * dt - 6 * dt;
           p.vx *= 0.992; p.vy *= 0.992;
@@ -122,7 +181,7 @@
         p.x = clamp(p.x, 0, 1); p.y = clamp(p.y, 0, 1);
         p.life -= dt;
         if (p.life <= 0) {
-          if (p.amb) { p.x = p.px = rand(); p.y = p.py = rand(); p.life = p.max = 4 + rand() * 6; }
+          if (p.amb) { p.x = rand(); p.y = rand(); p.life = p.max = 4 + rand() * 6; }
           else { P[i] = P[P.length - 1]; P.pop(); }
         }
       }
@@ -137,6 +196,7 @@
       const { x, y, w, h } = box;
       const r = Math.min(box.r, w / 2, h / 2);
       ctx.beginPath();
+      if (ctx.roundRect) { ctx.roundRect(x, y, w, h, r); return; }
       ctx.moveTo(x + r, y);
       ctx.arcTo(x + w, y, x + w, y + h, r);
       ctx.arcTo(x + w, y + h, x, y + h, r);
@@ -144,119 +204,122 @@
       ctx.arcTo(x, y, x + w, y, r);
       ctx.closePath();
     };
-    const BUCKETS = [
-      { min: 0.7, color: "255,246,222", width: 2.9, alpha: 1 },
-      { min: 0.44, color: "255,196,96", width: 2.5, alpha: 0.95 },
-      { min: 0.2, color: "255,106,31", width: 2.1, alpha: 0.88 },
-      { min: -1, color: "214,26,26", width: 1.7, alpha: 0.62 },
-    ];
+    const TAIL = 1 / 60; /* a streak is the distance a spark covers in one sixtieth of a second, on any display */
     const draw = (t) => {
-      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-      ctx.clearRect(0, 0, W, H);
-      const amp = shake * 9 * (1 - e);
-      if (amp > 0.2) ctx.translate((rand() - 0.5) * amp, (rand() - 0.5) * amp);
-      const scale = clamp(box.k * 1.15, 0.42, 1);
+      let ox = 0, oy = 0;
+      const amp = shake * 9 * U * (1 - e);
+      if (amp > 0.2) { ox = (rand() - 0.5) * amp * dpr; oy = (rand() - 0.5) * amp * dpr; }
+      const base = () => ctx.setTransform(dpr, 0, 0, dpr, ox, oy);
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.globalAlpha = 1;
+      ctx.globalCompositeOperation = "source-over";
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const scale = clamp(box.k * 1.15, 0.42, 1) * U;
+      const bx = box.x, by = box.y, bw = box.w, bh = box.h;
 
       ctx.save();
+      base();
       boxPath();
       ctx.clip();
       /* a little standing warmth at the floor of the box */
-      const warm = ctx.createLinearGradient(0, box.y + box.h * 0.45, 0, box.y + box.h);
-      warm.addColorStop(0, "rgba(225,6,19,0)");
-      warm.addColorStop(1, "rgba(225,6,19,0.11)");
-      ctx.fillStyle = warm;
-      ctx.fillRect(box.x, box.y, box.w, box.h);
-      if (flash > 0.01) {
-        const fx = box.x + flashX * box.w, fy = box.y + flashY * box.h;
-        const g = ctx.createRadialGradient(fx, fy, 0, fx, fy, Math.max(box.w, box.h) * 0.85);
-        g.addColorStop(0, `rgba(255,224,170,${Math.min(0.75, 0.55 * flash)})`);
-        g.addColorStop(0.3, `rgba(255,120,40,${Math.min(0.4, 0.24 * flash)})`);
-        g.addColorStop(1, "rgba(225,6,19,0)");
-        ctx.fillStyle = g;
-        ctx.fillRect(box.x, box.y, box.w, box.h);
-      }
+      ctx.drawImage(floorSprite, bx, by + bh * 0.45, bw, bh * 0.55);
       ctx.globalCompositeOperation = "lighter";
+      if (flash > 0.01) {
+        const fx = bx + flashX * bw, fy = by + flashY * bh, radius = Math.max(bw, bh) * 0.85;
+        ctx.globalAlpha = Math.min(1, flash * 0.75);
+        ctx.drawImage(flashSprite, fx - radius, fy - radius, radius * 2, radius * 2);
+        ctx.globalAlpha = 1;
+      }
       for (const ring of rings) {
-        const radius = ease(ring.t) * Math.max(box.w, box.h) * 1.05;
+        const radius = ease(ring.t) * Math.max(bw, bh) * 1.05;
         ctx.beginPath();
-        ctx.arc(box.x + ring.x * box.w, box.y + ring.y * box.h, radius, 0, 6.2832);
-        ctx.strokeStyle = `rgba(255,190,120,${(1 - ring.t) * 0.55})`;
+        ctx.arc(bx + ring.x * bw, by + ring.y * bh, radius, 0, 6.2832);
+        ctx.strokeStyle = `rgba(255,190,120,${((1 - ring.t) * 0.55).toFixed(3)})`;
         ctx.lineWidth = (1 - ring.t) * 10 * scale + 1;
         ctx.stroke();
       }
-      ctx.lineCap = "round";
+      /* sparks: one small image each, turned along its direction of travel */
+      const tailX = (TAIL / fw) * bw, tailY = (TAIL / fh) * bh;
       for (let b = 0; b < BUCKETS.length; b += 1) {
         const bucket = BUCKETS[b];
         const upper = b === 0 ? 2 : BUCKETS[b - 1].min;
-        ctx.beginPath();
-        let any = false;
-        for (const p of P) {
+        const half = bucket.width * scale * 2;
+        ctx.globalAlpha = bucket.alpha;
+        for (let i = 0; i < P.length; i += 1) {
+          const p = P[i];
           if (p.amb) continue;
           const temp = p.life / p.max;
           if (temp < bucket.min || temp >= upper) continue;
-          ctx.moveTo(box.x + p.px * box.w, box.y + p.py * box.h);
-          ctx.lineTo(box.x + p.x * box.w + 0.01, box.y + p.y * box.h);
-          any = true;
+          const x1 = bx + p.x * bw, y1 = by + p.y * bh;
+          const dx = p.vx * tailX, dy = p.vy * tailY;
+          const len = Math.sqrt(dx * dx + dy * dy);
+          if (len < half * 0.5) {
+            ctx.setTransform(dpr, 0, 0, dpr, ox, oy);
+            ctx.drawImage(bucket.dot, x1 - half, y1 - half, half * 2, half * 2);
+          } else {
+            const c = (dx / len) * dpr, s = (dy / len) * dpr;
+            ctx.setTransform(c, s, -s, c, (x1 - dx) * dpr + ox, (y1 - dy) * dpr + oy);
+            ctx.drawImage(bucket.streak, -half, -half, len + half * 2, half * 2);
+          }
         }
-        if (!any) continue;
-        ctx.strokeStyle = `rgba(${bucket.color},${bucket.alpha * 0.2})`;
-        ctx.lineWidth = bucket.width * 4 * scale;
-        ctx.stroke();
-        ctx.strokeStyle = `rgba(${bucket.color},${bucket.alpha})`;
-        ctx.lineWidth = bucket.width * scale;
-        ctx.stroke();
       }
       /* slow embers */
-      for (const p of P) {
+      base();
+      for (let i = 0; i < P.length; i += 1) {
+        const p = P[i];
         if (!p.amb) continue;
         const life = p.life / p.max;
         const a = Math.sin(life * 3.1416) * (0.55 + 0.4 * Math.sin(t * 5 + p.seed));
         if (a <= 0.02) continue;
-        const s = p.size * scale, ex = box.x + p.x * box.w, ey = box.y + p.y * box.h;
-        ctx.fillStyle = `rgba(255,${110 + Math.round(70 * life)},40,${(a * 0.16).toFixed(3)})`;
-        ctx.fillRect(ex - s * 2.5, ey - s * 2.5, s * 5, s * 5);
-        ctx.fillStyle = `rgba(255,${150 + Math.round(70 * life)},70,${Math.min(1, a).toFixed(3)})`;
-        ctx.fillRect(ex - s / 2, ey - s / 2, s, s);
+        const r = p.size * scale * 2.8;
+        ctx.globalAlpha = Math.min(1, a);
+        ctx.drawImage(emberSprite, bx + p.x * bw - r, by + p.y * bh - r, r * 2, r * 2);
       }
+      ctx.globalAlpha = 1;
       ctx.restore();
 
       /* the wall glows where it is struck, and holds */
+      base();
       ctx.globalCompositeOperation = "lighter";
-      ctx.lineCap = "round";
-      const inset = Math.min(box.r, box.w / 2, box.h / 2);
+      const inset = Math.min(box.r, bw / 2, bh / 2);
       let total = 0;
       for (let side = 0; side < 4; side += 1) {
         const cells = heat[side];
         const horizontal = side === 0 || side === 2;
-        const length = (horizontal ? box.w : box.h) - inset * 2;
+        const length = (horizontal ? bw : bh) - inset * 2;
+        const step = length / cells.length;
         for (let i = 0; i < cells.length; i += 1) {
           const h = cells[i];
           total += h;
           if (h < 0.03) continue;
-          const a0 = inset + (i / cells.length) * length, a1 = inset + ((i + 1) / cells.length) * length;
-          let x0, y0, x1, y1;
-          if (side === 0) { x0 = box.x + a0; x1 = box.x + a1; y0 = y1 = box.y; }
-          else if (side === 2) { x0 = box.x + a0; x1 = box.x + a1; y0 = y1 = box.y + box.h; }
-          else if (side === 1) { y0 = box.y + a0; y1 = box.y + a1; x0 = x1 = box.x + box.w; }
-          else { y0 = box.y + a0; y1 = box.y + a1; x0 = x1 = box.x; }
           const hh = Math.min(1, h);
-          ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1);
-          ctx.strokeStyle = `rgba(255,${110 + Math.round(100 * hh)},${30 + Math.round(60 * hh)},${0.14 * hh})`;
-          ctx.lineWidth = (10 + 20 * hh) * scale;
-          ctx.stroke();
-          ctx.strokeStyle = `rgba(255,${150 + Math.round(90 * hh)},${70 + Math.round(110 * hh)},${hh})`;
-          ctx.lineWidth = 1.5 + 3 * hh * scale;
-          ctx.stroke();
+          const at = inset + i * step;
+          const wide = (10 + 20 * hh) * scale, thin = 1.5 * U + 3 * hh * scale;
+          const glowColor = `rgba(255,${110 + Math.round(100 * hh)},${30 + Math.round(60 * hh)},${(0.14 * hh).toFixed(3)})`;
+          const coreColor = `rgba(255,${150 + Math.round(90 * hh)},${70 + Math.round(110 * hh)},${hh.toFixed(3)})`;
+          if (horizontal) {
+            const y = side === 0 ? by : by + bh;
+            ctx.fillStyle = glowColor; ctx.fillRect(bx + at, y - wide / 2, step + 0.5, wide);
+            ctx.fillStyle = coreColor; ctx.fillRect(bx + at, y - thin / 2, step + 0.5, thin);
+          } else {
+            const x = side === 1 ? bx + bw : bx;
+            ctx.fillStyle = glowColor; ctx.fillRect(x - wide / 2, by + at, wide, step + 0.5);
+            ctx.fillStyle = coreColor; ctx.fillRect(x - thin / 2, by + at, thin, step + 0.5);
+          }
         }
       }
       ctx.globalCompositeOperation = "source-over";
+      /* seen from outside, the box itself glows a little when it is busy (two soft strokes, no blur filter) */
       const glow = clamp(flash * 0.8 + total / 60, 0, 1);
-      if (e > 0.35 && glow > 0.02) { ctx.shadowColor = `rgba(255,106,31,${0.75 * glow})`; ctx.shadowBlur = 34 * glow; }
+      if (e > 0.35 && glow > 0.02) {
+        boxPath();
+        ctx.strokeStyle = `rgba(255,106,31,${(0.1 * glow).toFixed(3)})`; ctx.lineWidth = 18 * U; ctx.stroke();
+        ctx.strokeStyle = `rgba(255,106,31,${(0.2 * glow).toFixed(3)})`; ctx.lineWidth = 7 * U; ctx.stroke();
+      }
       boxPath();
-      ctx.strokeStyle = `rgba(255,255,255,${Math.min(1, 0.46 + 0.5 * flash)})`;
-      ctx.lineWidth = 1.5 + e * 0.7;
+      ctx.strokeStyle = `rgba(255,255,255,${Math.min(1, 0.46 + 0.5 * flash).toFixed(3)})`;
+      ctx.lineWidth = (1.5 + e * 0.7) * Math.max(1, U * 0.85);
       ctx.stroke();
-      ctx.shadowBlur = 0;
     };
 
     resize();
@@ -264,8 +327,8 @@
     for (let i = 0; i < AMBIENT; i += 1) addAmbient();
 
     if (reduce) {
-      for (let i = 0; i < 90; i += 1) add(rand(), 0.2 + rand() * 0.8, 0, 0, 1, 1 + rand() * 2);
-      P.forEach((p) => { p.life = p.max * rand(); p.px = p.x - 0.004; p.py = p.y + 0.006; });
+      for (let i = 0; i < 90; i += 1) { const a = rand() * 6.2832, sp = 300 + rand() * 900; add(rand(), 0.2 + rand() * 0.8, Math.cos(a) * sp, Math.sin(a) * sp, 1, 1 + rand() * 2); }
+      P.forEach((p) => { p.life = p.max * rand(); });
       draw(0);
       window.addEventListener("resize", () => { resize(); setBox(0); draw(0); });
       return;
@@ -292,17 +355,30 @@
     }, { passive: true });
 
     nextAuto = performance.now() / 1000 + K.readyDelay / 1000 + 0.25;
-    onFrame(({ vh, dt, t }) => {
+    onFrame(({ vh, dt, t, ms }) => {
       const rect = hero.getBoundingClientRect();
       if (rect.bottom < -40 || document.hidden) return;
       if (stick.clientWidth !== W || stick.clientHeight !== H) resize();
+
+      /* step the quality down if frames are taking too long, and stay there */
+      const now = t * 1000;
+      if (now > settleUntil && level < LEVELS.length - 1) {
+        slowFrames = ms > 24 ? slowFrames + 1 : Math.max(0, slowFrames - 2);
+        if (slowFrames > 40) {
+          level += 1; quality = LEVELS[level]; MAXP = Math.round(BASE_PARTICLES * quality);
+          slowFrames = 0; settleUntil = now + 1500;
+          for (let i = P.length - 1; i >= 0 && P.length > MAXP; i -= 1) { if (!P[i].amb) { P[i] = P[P.length - 1]; P.pop(); } }
+          resize();
+        }
+      }
+
       const p = pin ? progressOf(hero, vh) : 0;
       e = ease(clamp(p / 0.62, 0, 1));
       setBox(e);
       const pa = 1 - clamp(p / 0.2, 0, 1), pb = clamp((p - 0.5) / 0.22, 0, 1);
-      stick.style.setProperty("--pa", pa.toFixed(3));
-      stick.style.setProperty("--pb", pb.toFixed(3));
-      stick.style.setProperty("--pc", (1 - clamp(p / 0.06, 0, 1)).toFixed(3));
+      setVar("--pa", pa.toFixed(3));
+      setVar("--pb", pb.toFixed(3));
+      setVar("--pc", (1 - clamp(p / 0.06, 0, 1)).toFixed(3));
       if (heroB) heroB.classList.toggle("is-live", pb > 0.6);
       if (fine && clientX >= 0) {
         const cr = canvas.getBoundingClientRect();
@@ -318,12 +394,14 @@
       for (let i = crackles.length - 1; i >= 0; i -= 1) { if (t >= crackles[i].at) { crackle(crackles[i].x, crackles[i].y); crackles.splice(i, 1); } }
       /* seen from outside, the box never goes quiet */
       if (small) {
-        let n = 60 * dt * e;
+        let n = 60 * dt * e * quality;
         while (n > 0) { if (n >= 1 || rand() < n) { const a = rand() * 6.2832, sp = 150 + rand() * 800; add(0.15 + rand() * 0.7, 0.2 + rand() * 0.6, Math.cos(a) * sp, Math.sin(a) * sp, 0.3 + rand() * 0.7, 1 + rand() * 1.5); } n -= 1; }
       }
       update(dt);
       draw(t);
     }, true);
+    /* for the test run: lets a check read what the scene is doing */
+    K.scene = () => ({ level, quality, particles: P.length, max: MAXP, canvas: [canvas.width, canvas.height], dpr: +dpr.toFixed(3), unit: +U.toFixed(3) });
   });
 
   if (!pin) return;
@@ -337,11 +415,14 @@
     text.setAttribute("aria-label", words.join(" "));
     text.innerHTML = words.map((w) => `<span class="w" aria-hidden="true">${w}</span>`).join(" ");
     const spans = $$(".w", text);
+    let shown = -1;
     onFrame(({ vh }) => {
       const r = section.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
       const approach = clamp((vh - r.top) / vh, 0, 1) * 0.18;
-      const lit = Math.round(clamp(approach + progressOf(section, vh) * 1.05, 0, 1) * spans.length);
+      const lit = Math.round(clamp(approach + progressOf(section, vh) * 1.08, 0, 1) * spans.length);
+      if (lit === shown) return;
+      shown = lit;
       spans.forEach((w, i) => w.classList.toggle("on", i < lit));
     });
   });
@@ -385,6 +466,7 @@
     const section = $(".dec");
     if (!section) return;
     const mark = $(".dec-mark");
+    const line = $(".dec-line");
     const tokens = $$(".dec-mark span");
     const items = $$(".dec-list li");
     let current = -1;
@@ -392,7 +474,7 @@
       const token = tokens[Math.max(0, current)];
       if (!token) return;
       mark.style.setProperty("--lx", token.offsetLeft + "px");
-      mark.style.setProperty("--lw", (token.offsetWidth / 100).toFixed(3));
+      mark.style.setProperty("--lw", (token.offsetWidth / ((line && line.offsetWidth) || 100)).toFixed(3));
     };
     const show = (index) => {
       if (index === current) return;
@@ -420,12 +502,13 @@
       const r = section.getBoundingClientRect();
       if (r.bottom < 0 || r.top > vh) return;
       const p = progressOf(section, vh);
-      const open = ease(clamp(p / 0.58, 0, 1));
+      const open = ease(clamp(p / 0.56, 0, 1));
       const narrow = vw < 900;
       stick.style.setProperty("--wy", lerp(narrow ? 30 : 24, 0, open).toFixed(2) + "%");
       stick.style.setProperty("--wx", lerp(narrow ? 12 : 31, 0, open).toFixed(2) + "%");
-      stick.style.setProperty("--wr", lerp(18, 0, open).toFixed(1) + "px");
-      stick.style.setProperty("--wo", clamp((p - 0.52) / 0.24, 0, 1).toFixed(3));
+      stick.style.setProperty("--wr", lerp(1.125, 0, open).toFixed(3) + "rem");
+      /* the words arrive as the frame finishes opening, so the screen is never left empty */
+      stick.style.setProperty("--wo", clamp((p - 0.36) / 0.26, 0, 1).toFixed(3));
       section.classList.toggle("is-open", open > 0.97);
     });
   });

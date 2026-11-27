@@ -13,6 +13,7 @@ import sys
 sys.dont_write_bytecode = True
 from catalogue import GROUPS, RANGES  # noqa: E402
 
+VER = "4.1"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
 SITE = "https://www.kaysonstechno.com/"
 MAPS = "https://maps.app.goo.gl/dc6hkpB1cHCBP7jx9?g_st=ic"
 MAP_EMBED = "https://www.google.com/maps?q=Kaysons%20Techno%20Equipments%20Pvt.%20Ltd.%2C%201802%2F7%2C%20Phase%20IV%2C%20GIDC%20Estate%2C%20Vitthal%20Udyognagar%2C%20Gujarat%20388121&output=embed"
@@ -128,10 +129,10 @@ def page(path, title, description, current, main, cta=None, extra_head="", scrip
 <meta property="og:image" content="{SITE}kaysons-logo.jpg">
 <link rel="preload" href="assets/fonts/inter-display-500.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="kaysons.css">
+<link rel="stylesheet" href="kaysons.css?v={VER}">
 {HEAD_JS}
 {extra_head}<script src="site-config.js" defer></script>
-<script src="kaysons.js" defer></script>
+<script src="kaysons.js?v={VER}" defer></script>
 {scripts}</head>
 <body class="page-{current}">
 {header(current)}
@@ -242,7 +243,7 @@ def home():
     return page("index.html", "Kaysons Techno Equipments | Inside, an explosion. Outside, nothing.",
                 "Flameproof and increased-safety enclosures, cable glands, entry accessories, plugs and sockets and sensor heads for hazardous areas, from Kaysons Techno Equipments Pvt. Ltd., Gujarat.",
                 "home", main, cta=("Have a project in a hazardous area?", "Contact the sales office", "contact.html"),
-                extra_head=ORG_LD, scripts='<script src="home.js" defer></script>\n')
+                extra_head=ORG_LD, scripts=f'<script src="home.js?v={VER}" defer></script>\n')
 
 
 def sheet(r):
