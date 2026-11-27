@@ -1,181 +1,77 @@
 <!doctype html>
 <html lang="en">
-  <head>
-    <meta charset="utf-8" />
-    <meta name="viewport" content="width=device-width,initial-scale=1" />
-    <title>Page Not Found | Kaysons</title>
-    <meta name="robots" content="noindex" />
-    <meta name="theme-color" content="#20272e" />
-    <style>
-      * {
-        box-sizing: border-box;
-      }
-      body {
-        margin: 0;
-        min-height: 100svh;
-        display: flex;
-        flex-direction: column;
-        font:
-          16px/1.75 Arial,
-          Helvetica,
-          sans-serif;
-        color: #20252a;
-        background: #f4f6f7;
-      }
-      header {
-        padding: 24px max(24px, 6vw);
-        background: #fff;
-        border-bottom: 1px solid #dce1e5;
-      }
-      .brand {
-        font-size: 25px;
-        letter-spacing: 0.01em;
-        font-weight: 800;
-        color: #ba232b;
-      }
-      .brand small {
-        display: block;
-        font-size: 10px;
-        letter-spacing: 0.025em;
-        color: #20252a;
-        margin-top: -5px;
-      }
-      main {
-        width: min(720px, calc(100% - 48px));
-        margin: auto;
-        padding: 70px 0;
-      }
-      .code {
-        font-size: 14px;
-        letter-spacing: 0.1em;
-        font-weight: 700;
-        color: #ba232b;
-        text-transform: uppercase;
-      }
-      h1 {
-        font-size: clamp(30px, 5vw, 44px);
-        line-height: 1.25;
-        letter-spacing: -0.025em;
-        font-weight: 600;
-        margin: 20px 0;
-      }
-      p {
-        color: #58616a;
-        max-width: 550px;
-        margin: 0;
-      }
-      nav {
-        display: flex;
-        gap: 12px;
-        flex-wrap: wrap;
-        margin-top: 28px;
-      }
-      nav a {
-        padding: 12px 20px;
-        min-height: 48px;
-        display: inline-flex;
-        align-items: center;
-        font-size: 14px;
-        font-weight: 600;
-        border: 1px solid #a8b4bc;
-        border-radius: 3px;
-        color: #20252a;
-        text-decoration: none;
-        background: #fff;
-      }
-      nav a:first-child {
-        background: #ba232b;
-        color: #fff;
-        border-color: #ba232b;
-      }
-      nav a:hover {
-        filter: brightness(0.93);
-      }
-      a:focus-visible {
-        outline: 3px solid #ba232b;
-        outline-offset: 4px;
-      }
-      .help {
-        font-size: 14px;
-        margin-top: 30px;
-      }
-      .help a {
-        color: #ba232b;
-        text-underline-offset: 3px;
-      }
-      footer {
-        background: #20272e;
-        color: #d9dfe3;
-        padding: 22px max(24px, 6vw);
-        font-size: 12px;
-      }
-      @media (max-width: 399px) {
-        nav {
-          flex-direction: column;
-        }
-        nav a {
-          justify-content: center;
-        }
-        main {
-          padding-block: 45px;
-        }
-      }
-    </style>
-  </head>
-  <body>
-    <header>
-      <div class="brand">
-        KAYSONS<small>TECHNO EQUIPMENTS PRIVATE LIMITED</small>
-      </div>
-    </header>
-    <main>
-      <p class="code">Error 404 · Page not found</p>
-      <h1>We couldn’t find this page.</h1>
-      <p>
-        The address may be incorrect, or the page may have moved. Use the links
-        below to continue exploring Kaysons.
-      </p>
-      <nav aria-label="Page recovery">
-        <a data-route="index.html" href="https://www.kaysonstechno.com/"
-          >Return to home</a
-        ><a
-          data-route="products.html"
-          href="https://www.kaysonstechno.com/products.html"
-          >Explore products</a
-        >
-      </nav>
-      <p class="help">
-        Need assistance?
-        <a href="mailto:sales@kaysonstechno.com">Contact our sales team</a>.
-      </p>
-    </main>
-    <footer>Kaysons Techno Equipments Private Limited</footer>
-    <script>
-      (async () => {
-        if (!location.protocol.startsWith("http")) return;
-        const apply = (prefix) =>
-          document
-            .querySelectorAll("[data-route]")
-            .forEach((a) => (a.href = prefix + a.dataset.route));
-        if (!location.hostname.endsWith(".github.io")) {
-          apply("/");
-          return;
-        }
-        const first = location.pathname.split("/").filter(Boolean)[0];
-        const candidates = first ? ["/" + first + "/", "/"] : ["/"];
-        for (const prefix of candidates) {
-          try {
-            const response = await fetch(prefix + "index.html");
-            if (
-              response.ok &&
-              /class=["']page-home["']/.test(await response.text())
-            ) {
-              apply(prefix);
-              return;
-            }
-          } catch {}
-        }
-      })();
-    </script>
-  </body>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Page not found | Kaysons Techno Equipments</title>
+<meta name="description" content="The requested page was not found.">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#0a0a0a">
+<link rel="icon" href="kaysons-mark.png" type="image/png">
+<link rel="apple-touch-icon" href="kaysons-mark.png">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Page not found | Kaysons Techno Equipments">
+<meta property="og:description" content="The requested page was not found.">
+<meta property="og:url" content="https://www.kaysonstechno.com/404.html">
+<meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
+<link rel="preload" href="assets/fonts/inter-display-500.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="kaysons.css">
+<script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
+<script src="site-config.js" defer></script>
+<script src="kaysons.js" defer></script>
+</head>
+<body class="page-none">
+<a class="skip" href="#main">Skip to content</a>
+<div class="intro" aria-hidden="true"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt=""><span></span></div>
+<div class="progress" aria-hidden="true"></div>
+<header class="hdr">
+  <div class="hdr-in">
+    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="kaysons-logo.jpg" width="500" height="93" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
+    <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="products.html">Products</a><a href="about.html">About us</a><a class="nav-cta" href="contact.html">Contact</a></nav>
+    <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
+  </div>
+</header>
+<div class="menu" id="menu">
+  <nav aria-label="Menu"><ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
+  <div class="menu-foot"><span>Works: Vitthal Udyognagar, Gujarat, India</span><a href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a><a href="tel:+917211116003">+91 72111 16003</a></div>
+</div>
+<div class="cursor" aria-hidden="true"><i></i><b></b></div>
+<main id="main">
+<section class="phead">
+  <div class="wrap">
+    <p class="label" data-reveal>Error 404</p>
+    <h1 class="display-2" data-reveal style="--i:1">Nothing here. Not even a spark.</h1>
+    <p class="lead" data-reveal style="--i:2">The address may have changed when the website was reorganised.</p>
+  </div>
+</section><div class="wrap" style="padding-bottom:140px"><div class="btn-row"><a class="btn" id="nf-products" href="/products.html">Products <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-line" id="nf-home" href="/index.html">Home</a></div></div>
+<script>(function(){var p=location.pathname.split("/");var base=location.hostname.endsWith("github.io")&&p.length>2?"/"+p[1]+"/":"/";document.querySelectorAll("link[rel=stylesheet],link[rel=preload],link[rel=icon],script[src],img[src],a[href]").forEach(function(n){var a=n.hasAttribute("href")?"href":"src";var v=n.getAttribute(a);if(v&&!/^(https?:|mailto:|tel:|#)/.test(v)){n.setAttribute(a,base+v.replace(/^\//,""));}});})();</script>
+</main>
+<footer class="ftr">
+  
+  <div class="wrap ftr-grid">
+    <div>
+      <img class="ftr-logo" src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd." loading="lazy">
+      <address>1802/7, Phase IV, G.I.D.C. Estate<br>Vitthal Udyognagar 388 121<br>Dist. Anand, Gujarat, India</address>
+    </div>
+    <div>
+      <h3>Pages</h3>
+      <ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li></ul>
+    </div>
+    <div>
+      <h3>Sales</h3>
+      <a href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a>
+      <a href="tel:+917211116003">+91 72111 16003</a>
+      <a href="tel:+917211116004">+91 72111 16004</a>
+      <a href="tel:+917211116005">+91 72111 16005</a>
+    </div>
+  </div>
+  <p class="wrap ftr-sign" aria-hidden="true">Inside, an explosion. <b>Outside, nothing.</b></p>
+  <div class="wrap ftr-base">
+    <span>© 2026 Kaysons Techno Equipments Private Limited</span>
+    <span class="ftr-live"><i></i>Works time <b data-clock>--:--</b> IST</span>
+    <div><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><button type="button" data-manage-consent hidden>Analytics preference</button></div>
+  </div>
+</footer>
+</body>
 </html>
