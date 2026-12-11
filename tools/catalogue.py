@@ -4,20 +4,29 @@ GROUPS are the five product groups. Each range belongs to one group and opens as
 on the Products page. Optional keys on a range:
     "image":  path of the photograph, e.g. "assets/products/cable-glands.webp"
     "series": list of {"name": ..., "note": ..., "documents": [{"label": ..., "href": ...}]}
-A group may also carry "image" for its card on the home page.
+A group carries "lead" (one line for the Products page) and may carry "image" (upright, 4:5, for the
+home page), "image_wide" (landscape, 16:10, subject right of centre, for the Products page) and "alt".
+A range may carry "image" (landscape) and "alt" for its sheet.
 """
 
 GROUPS = [
-    {"id": "enclosures", "title": "Enclosures"},
-    {"id": "cable-glands-accessories", "title": "Cable glands and accessories"},
-    {"id": "plugs-sockets", "title": "Plugs and sockets"},
-    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories"},
-    {"id": "sensor-heads", "title": "Sensor and connector heads"},
+    {"id": "enclosures", "title": "Enclosures", "image": "assets/products/kjc-enclosure.webp", "image_wide": "assets/products/kjc-enclosure-wide.webp",
+     "alt": "Kaysons KJC flameproof enclosure, cover bolted to the body",
+     "lead": "Flameproof and increased-safety housings, from junction boxes to complete control stations."},
+    {"id": "cable-glands-accessories", "title": "Cable glands and accessories",
+     "lead": "Everything that completes a cable entry: glands, adaptors, reducers, elbows and plugs."},
+    {"id": "plugs-sockets", "title": "Plugs and sockets",
+     "lead": "Power connections for portable and maintenance equipment in the hazardous area."},
+    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories",
+     "lead": "The operators and lamps that turn an enclosure into a control station."},
+    {"id": "sensor-heads", "title": "Sensor and connector heads",
+     "lead": "Termination heads for temperature sensors and heating elements."},
 ]
 
 RANGES = [
     {
         "id": "ex-d-enclosures", "group": "enclosures", "title": "Flameproof enclosures Ex d",
+        "image": "assets/products/kjc-enclosure-wide.webp", "alt": "Kaysons KJC flameproof enclosure, cover bolted to the body",
         "lead": "Cast and fabricated enclosures for junction boxes, control stations, motor starters and instrument housings.",
         "text": "Body and cover are machined to form the flameproof joint, and cable entries are threaded directly into the enclosure wall.",
         "features": ["Aluminium alloy or stainless steel", "Viewing windows and hinged covers", "Push buttons, switches and lamps fitted in the cover"],

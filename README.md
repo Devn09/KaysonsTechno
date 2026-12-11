@@ -1,23 +1,19 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 4.1, 27 November 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries.
+Version 5, 11 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries.
 
 To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
 Replace the previous website files as a complete set (delete the old files first), keeping the repository's `.git` folder and the `CNAME` file. `GITHUB_DESKTOP_WINDOWS.md` describes the steps.
 
-## The idea
-
-"Inside, an explosion. Outside, nothing." The home page opens inside a flameproof enclosure: sparks strike the walls and stay in. Scrolling pulls the view back until the enclosure is a small, busy box in a silent black space. Black is the inside, white is the outside, red is the spark; the same three are used on every page.
-
 ## Pages
 
 | File | Content |
 | --- | --- |
-| `index.html` | The enclosure scene, brand statement, product groups, how to read a marking, the works and its location, industries |
-| `products.html` | All twelve ranges in one filterable grid; each opens as a side sheet |
-| `about.html` | Company, how the equipment is made, quality and approvals |
-| `contact.html` | Contacts, enquiry form, map of the works |
+| `index.html` | The KJC enclosure with a lens that looks inside it, brand statement, product groups, the works and its location, industries |
+| `products.html` | The five product groups as an image accordion; each range opens as a side sheet |
+| `about.html` | Company and works photograph, how the equipment is made, quality and approvals |
+| `contact.html` | Contacts, the three-step technical enquiry form, map of the works |
 | `legal.html`, `404.html` | Privacy and terms (footer link); page not found |
 
 Scripts: `kaysons.js` runs on every page; `home.js` only on the home page.
@@ -25,19 +21,20 @@ Scripts: `kaysons.js` runs on every page; `home.js` only on the home page.
 ## What moves, and how it degrades
 
 - Opening curtain with the logo, once per visit.
-- Home scene: a canvas simulation. Click or tap to ignite; the walls glow where they are struck; nothing leaves the box.
-- Scroll chapters on the home page: the camera pulls out of the box, the statement fills in word by word, the product groups travel sideways, the example marking is read one part at a time, the works frame opens to full screen. The industries line drifts with scroll speed.
+- Home page: two renders of the same view of the enclosure, outside and seen through. A circular lens shows the inside; it follows the mouse, drifts slowly when left alone, and opens to the whole enclosure as the page is scrolled, when four callouts appear. Then the statement fills in word by word and the product groups travel sideways.
+- Products: the image accordion opens a group on hover, click or with the arrow keys; on a phone the panels stack and open on tap.
+- Contact: the enquiry form is taken in three steps (contact, area of application, requirement). Without JavaScript all three are shown at once.
 - Everywhere: floating header, smooth wheel scrolling, pointer companion with labels, magnetic buttons, an ember under black photograph slots, reveal on scroll, page-to-page transition, live local time at the works.
 - With "reduce motion" switched on, or with JavaScript off, every page reads as plain stacked sections with all content visible. Each script feature is isolated, so one failing does not stop the rest.
 - Screen sizes: the design is sized in rem. Up to a 1440 x 768 window the root size is 16 px; above that it grows with the window, so a large monitor shows the same composition as a laptop. Keep new CSS in rem for the same reason.
-- Speed: the home scene measures its own frame time and lowers its detail on a slow device; if frames stay slow, wheel smoothing turns off and scrolling is left to the browser.
 
 ## Before publishing
 
-Every photograph slot is a black placeholder labelled "Product photograph", "Works photograph" or "Works film or photograph". Supply them first (see `CONTENT_GUIDE.md`). The marking shown on the home page is an example for explanation, stated as such; change it in `home()` if another example suits better.
+1. Enquiry form: it sends directly only after EmailJS and the captcha are set up; `SETUP_EMAILJS_ANALYTICS.md` has the steps. Until then it prepares an email for the visitor to send.
+2. Home page enclosure: the cover operators, glands and internals are generic stand-ins (see `CONTENT_GUIDE.md`). The caption on the page says the internal layout is shown for illustration.
+3. Approvals on the About page: IECEx, ATEX, JPEx, PESO, DGMS, EIL. Show only those currently held; JPEx is set in type until its artwork is supplied.
+4. Photograph slots that are still black are labelled "Product photograph". Supply them as described in `CONTENT_GUIDE.md`.
 
 ## How the pages are produced
 
-The pages are generated by `tools/build_site.py` from `tools/catalogue.py`. To regenerate, from the site folder: `python tools/build_site.py .` (Python 3, no packages).
-
-The enquiry form and optional analytics work as before; see `SETUP_EMAILJS_ANALYTICS.md`.
+The pages are generated by `tools/build_site.py` from `tools/catalogue.py`. To regenerate, from the site folder: `python tools/build_site.py .` (Python 3, no packages). `tools/render/` holds the scripts that made the enclosure pictures; they are not needed to run the site.

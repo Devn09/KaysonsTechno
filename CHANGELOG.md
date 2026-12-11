@@ -1,3 +1,13 @@
+# Version 5 — 11 December 2026
+
+- Home page: the explosion scene and the line "Inside, an explosion. Outside, nothing." are gone. The hero is now the KJC H enclosure, rendered from its STEP file with cover operators fitted, and a lens that shows the inside; scrolling opens it fully. Headline: "Engineered for hazardous areas."
+- The "Reading the nameplate" section is removed.
+- Works photograph added on the home page and the About page (supplied photo, cleaned and enlarged).
+- Products page: an image accordion of the five groups replaces the filter and the grid of twelve tiles. The range sheets are unchanged.
+- Enquiry form: rebuilt as a three-step technical enquiry (contact; area of application; requirement, with optional electrical, enclosure and cable-entry details). It sends directly through EmailJS with a reCAPTCHA v2 check once `site-config.js` is filled in; until then it prepares an email as before.
+- Approvals: CE and CIMFR removed, JPEx added.
+- Fixed: a photograph revealed by clipping never appeared, because a fully clipped element is not counted as in view.
+
 # Version 4.1 — 27 November 2026
 
 Fixes after the first run on a phone and on a 2560 x 1440 desktop monitor.

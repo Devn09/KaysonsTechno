@@ -296,37 +296,49 @@
     });
   });
 
-  /* ---- Product filter ---- */
-  safe("filter", () => {
-    const filter = $(".filter");
-    if (!filter) return;
-    const buttons = $$("button[data-filter]", filter);
-    const items = $$(".grid > li");
-    const count = $(".filter-count", filter);
-    const top = () => filter.getBoundingClientRect().top + window.scrollY - headerHeight();
-    const apply = (group, animate = true) => {
-      const run = () => {
-        let shown = 0;
-        items.forEach((li) => {
-          const show = group === "all" || li.dataset.group === group;
-          li.hidden = !show;
-          if (show) { shown += 1; li.classList.add("is-in"); }
-        });
-        buttons.forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.filter === group)));
-        if (count) count.textContent = shown + (shown === 1 ? " range" : " ranges");
-      };
-      if (animate && !reduce && doc.startViewTransition) doc.startViewTransition(run); else run();
+  /* ---- Product groups: image accordion. One panel is open; hover, click or the arrow keys change it ---- */
+  safe("accordion", () => {
+    const acc = $("[data-accordion]");
+    if (!acc) return;
+    const items = $$(".acc-item", acc);
+    const heads = items.map((item) => $(".acc-head", item));
+    const open = (item) => {
+      items.forEach((it, i) => {
+        const on = it === item;
+        it.classList.toggle("is-open", on);
+        heads[i].setAttribute("aria-expanded", String(on));
+      });
     };
-    buttons.forEach((b) => b.addEventListener("click", () => {
-      apply(b.dataset.filter);
-      b.scrollIntoView({ block: "nearest", inline: "center", behavior: reduce ? "auto" : "smooth" });
-      if (window.scrollY > top()) glideTo(top());
-    }));
+    items.forEach((item, i) => {
+      let timer = 0;
+      item.addEventListener("click", (event) => {
+        if (event.target.closest("a") || item.classList.contains("is-open")) return;
+        open(item);
+        /* on a phone the panels stack, so keep the opened one in view once it has settled */
+        if (!fine) setTimeout(() => {
+          const r = item.getBoundingClientRect();
+          if (r.top < headerHeight()) glideTo(r.top + window.scrollY - headerHeight() - 8);
+        }, 640);
+      });
+      if (fine) {
+        item.addEventListener("pointerenter", () => { timer = setTimeout(() => open(item), 110); });
+        item.addEventListener("pointerleave", () => clearTimeout(timer));
+      }
+      heads[i].addEventListener("keydown", (event) => {
+        const step = { ArrowRight: 1, ArrowDown: 1, ArrowLeft: -1, ArrowUp: -1 }[event.key];
+        if (!step) return;
+        event.preventDefault();
+        const n = (i + step + items.length) % items.length;
+        open(items[n]);
+        heads[n].focus();
+      });
+    });
     const fromHash = () => {
       const m = location.hash.match(/^#group-(.+)$/);
-      if (!m || !buttons.some((b) => b.dataset.filter === m[1])) return;
-      apply(m[1], false);
-      window.scrollTo(0, top());
+      const item = m && items.find((it) => it.dataset.group === m[1]);
+      if (!item) return;
+      open(item);
+      window.scrollTo(0, Math.max(0, acc.getBoundingClientRect().top + window.scrollY - headerHeight() - 16));
     };
     fromHash();
     window.addEventListener("hashchange", fromHash);
@@ -336,7 +348,7 @@
   safe("sheets", () => {
     let opener = null;
     doc.addEventListener("click", (event) => {
-      const tile = event.target.closest && event.target.closest("a.tile");
+      const tile = event.target.closest && event.target.closest(".acc-ranges a");
       if (tile) opener = tile;
     });
     doc.addEventListener("keydown", (event) => {
@@ -363,10 +375,11 @@
       link.addEventListener("click", () => session.set("kaysons-enquiry", link.dataset.enquire)));
   });
 
-  /* ---- Enquiry form ---- */
+  /* ---- Enquiry form: three steps; sent through EmailJS, with a reCAPTCHA check, when site-config.js is filled in ---- */
   const emailConfig = config.emailjs || {};
   const emailConfigured = ["publicKey", "serviceId", "templateId"].every(
     (key) => typeof emailConfig[key] === "string" && emailConfig[key].trim().length > 3);
+  const captchaKey = String((config.recaptcha && config.recaptcha.siteKey) || "").trim();
   const loadScript = (src, id) => new Promise((resolve, reject) => {
     let el = doc.getElementById(id);
     if (el && el.dataset.loaded === "true") return resolve();
@@ -386,22 +399,36 @@
   safe("form", () => {
     const form = $("#enquiry-form");
     if (!form) return;
+    const steps = $$(".step", form);
+    const marks = $$(".form-steps li", form);
+    const back = $("[data-back]", form);
+    const next = $("[data-next]", form);
+    const nav = $(".form-nav", form);
     const submit = $(".form-submit", form);
     const submitLabel = $("span", submit);
     const status = $(".form-status", form);
     const product = $("#product");
-    const prepared = $(".prepared");
+    const prepared = $(".prepared", form);
+    const sent = $(".sent", form);
+    const captchaBox = $("[data-captcha]", form);
+    const captchaError = $("#captcha-error");
     const requested = session.get("kaysons-enquiry");
     if (requested) {
-      const norm = (t) => t.replace(/ /g, " ").trim();
+      const norm = (t) => t.replace(/\u00a0/g, " ").trim();
       const option = Array.from(product.options).find((o) => norm(o.textContent) === norm(requested));
       if (option) product.value = option.value;
       session.del("kaysons-enquiry");
     }
-    if (emailConfigured) {
-      submitLabel.textContent = "Send enquiry";
-      $(".form-intro", form).textContent = "The enquiry is emailed to the Kaysons sales office.";
-    }
+
+    /* an optional single-choice chip can be cleared by choosing it again */
+    $$('.chip input[type="radio"]', form).forEach((input) => {
+      input.addEventListener("click", () => {
+        if (input.dataset.on === "1") { input.checked = false; input.dataset.on = ""; return; }
+        $$('input[name="' + input.name + '"]', form).forEach((other) => { other.dataset.on = ""; });
+        input.dataset.on = "1";
+      });
+    });
+
     const validate = (field) => {
       const error = $("#" + field.id + "-error");
       if (!error) return field.checkValidity();
@@ -419,66 +446,145 @@
       field.addEventListener("blur", () => { if (field.value || field.getAttribute("aria-invalid")) validate(field); });
       ["input", "change"].forEach((type) => field.addEventListener(type, () => { if (field.getAttribute("aria-invalid")) validate(field); }));
     });
+    const say = (text, error) => { status.className = "form-status" + (error ? " is-error" : ""); status.textContent = text; };
+    const check = (scope) => {
+      const invalid = $$("[required]", scope).filter((field) => !validate(field));
+      if (!invalid.length) return true;
+      say("Complete the marked fields.", true);
+      invalid[0].focus();
+      return false;
+    };
+
+    /* captcha: loaded only when the last step is reached */
+    let captchaId = null;
+    let captchaState = emailConfigured && captchaKey ? "idle" : "off";
+    const loadCaptcha = () => {
+      if (captchaState !== "idle") return;
+      captchaState = "loading";
+      captchaBox.hidden = false;
+      window.kaysonsCaptchaReady = () => {
+        try { captchaId = window.grecaptcha.render(captchaBox, { sitekey: captchaKey }); captchaState = "ready"; }
+        catch (_) { captchaState = "failed"; captchaBox.hidden = true; }
+      };
+      loadScript("https://www.google.com/recaptcha/api.js?onload=kaysonsCaptchaReady&render=explicit", "kaysons-recaptcha")
+        .catch(() => { captchaState = "failed"; captchaBox.hidden = true; });
+    };
+
+    /* steps */
+    let current = 0;
+    const show = (index, move) => {
+      current = index;
+      steps.forEach((step, i) => step.classList.toggle("is-current", i === index));
+      marks.forEach((mark, i) => { mark.classList.toggle("on", i === index); mark.classList.toggle("done", i < index); });
+      back.hidden = index === 0;
+      next.hidden = index === steps.length - 1;
+      submit.hidden = index !== steps.length - 1;
+      say("");
+      if (index === steps.length - 1) loadCaptcha();
+      if (!move) return;
+      const top = form.getBoundingClientRect().top + window.scrollY - headerHeight() - 16;
+      if (window.scrollY > top) glideTo(top);
+      const first = $("input, select, textarea", steps[index]);
+      if (fine && first) first.focus({ preventScroll: true });
+    };
+    form.classList.add("steps-on");
+    show(0, false);
+    next.addEventListener("click", () => { if (check(steps[current])) show(current + 1, true); });
+    back.addEventListener("click", () => show(current - 1, true));
+    form.addEventListener("keydown", (event) => {
+      if (event.key === "Enter" && event.target.matches("input") && current < steps.length - 1) { event.preventDefault(); next.click(); }
+    });
+
     const compose = () => {
       const data = new FormData(form);
-      const value = (name) => String(data.get(name) || "").trim();
-      const productName = product.value ? product.selectedOptions[0].textContent.trim() : "Not specified";
-      const subject = "Website enquiry: " + (product.value ? productName : "product selection");
-      const text = [
-        "Name: " + value("from_name"),
-        "Company: " + value("company"),
-        "Email: " + value("reply_to"),
-        "Phone: " + value("phone"),
-        "Product: " + productName,
-        "",
-        "Requirement:",
-        value("message"),
-      ].join("\n");
-      return { subject, text, productName, href: "mailto:sales@kaysonstechno.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text) };
+      const one = (name) => String(data.get(name) || "").trim();
+      const many = (name) => data.getAll(name).map((v) => String(v).trim()).filter(Boolean).join(", ");
+      const unit = (name, suffix) => (one(name) ? one(name) + " " + suffix : "");
+      const productName = product.value ? product.selectedOptions[0].textContent.replace(/\u00a0/g, " ").trim() : "";
+      const size = ["size_length", "size_width", "size_height"].map(one);
+      const sections = [
+        ["Contact", [["Company", one("company")], ["Contact person", one("from_name")], ["Email", one("reply_to")], ["Telephone", one("phone")],
+          ["Country", one("country")], ["City", one("city")], ["Project or reference", one("project")]]],
+        ["Area of application", [["Gas atmosphere", many("gas_zone")], ["Dust atmosphere", many("dust_zone")], ["Gas group", one("gas_group")],
+          ["Temperature class", one("temperature_class")], ["Ingress protection", one("ingress_protection")], ["Installation", one("installation")],
+          ["Ambient temperature", one("ambient")], ["Certification required", many("certification")]]],
+        ["Requirement", [["Product", productName], ["Quantity", one("quantity")], ["Delivery required by", one("required_by")]]],
+        ["Technical details", [["Rated voltage", [unit("rated_voltage", "V"), one("supply")].filter(Boolean).join(" ")], ["Rated current", unit("rated_current", "A")],
+          ["Frequency", unit("frequency", "Hz")], ["Power", unit("power", "kW")],
+          ["Enclosure size, L x W x H", size.some(Boolean) ? size.map((v) => v || "?").join(" x ") + " mm" : ""], ["Material", one("material")],
+          ["Number of cable entries", one("entries")], ["Thread", one("thread")], ["Cable", one("cable")], ["Cable outer diameter", unit("cable_diameter", "mm")]]],
+        ["Further information", [["Documents available", many("documents")], ["Similar equipment supplied before", one("supplied_before")]]],
+      ];
+      const lines = [];
+      sections.forEach(([title, rows]) => {
+        const filled = rows.filter(([, value]) => value);
+        if (!filled.length) return;
+        lines.push(title);
+        filled.forEach(([label, value]) => lines.push("  " + label + ": " + value));
+        lines.push("");
+      });
+      lines.push("Requirement", one("message"));
+      const subject = "Website enquiry: " + one("company") + (productName ? ", " + productName : "");
+      const text = lines.join("\n");
+      const params = { company: one("company"), from_name: one("from_name"), reply_to: one("reply_to"), phone: one("phone"), country: one("country"),
+        product: productName || "Not specified", message: one("message"), summary: text, subject, to_email: "sales@kaysonstechno.com" };
+      return { subject, text, params, email: one("reply_to"), href: "mailto:sales@kaysonstechno.com?subject=" + encodeURIComponent(subject) + "&body=" + encodeURIComponent(text) };
     };
-    const showPrepared = (mail) => {
+    const showPrepared = (mail, note) => {
       $("#prepared-text").value = mail.subject + "\n\n" + mail.text;
       $("#prepared-mail").href = mail.href;
       $("#copy-enquiry").textContent = "Copy text";
+      if (note) $("[data-prepared-note]", prepared).textContent = note;
       prepared.hidden = false;
+      prepared.scrollIntoView({ block: "nearest" });
     };
+
     form.addEventListener("submit", async (event) => {
       event.preventDefault();
       const trap = $('[name="website"]', form);
       if (trap && trap.value) return;
-      const invalid = $$("[required]", form).filter((field) => !validate(field));
-      status.className = "form-status";
-      if (invalid.length) {
-        status.classList.add("is-error");
-        status.textContent = "Complete the marked fields.";
-        invalid[0].focus();
-        return;
-      }
+      /* the first step with a missing field is shown again */
+      const bad = steps.findIndex((step) => $$("[required]", step).some((field) => !validate(field)));
+      if (bad >= 0) { show(bad, true); check(steps[bad]); return; }
       const mail = compose();
+      captchaError.textContent = "";
       if (!emailConfigured) {
         showPrepared(mail);
-        status.textContent = "The enquiry is prepared. Open your email application to send it.";
-        prepared.scrollIntoView({ block: "nearest" });
+        say("The enquiry is ready. Open your email application to send it.");
+        return;
+      }
+      if (captchaState === "ready") {
+        const token = window.grecaptcha.getResponse(captchaId);
+        if (!token) { captchaError.textContent = "Tick the box to confirm that you are not a robot."; say("One more step before sending.", true); return; }
+        mail.params["g-recaptcha-response"] = token;
+      } else if (captchaState !== "off") {
+        showPrepared(mail, "The verification service could not be loaded, so the enquiry cannot be sent from this page. Send it from your email application instead.");
+        say("The enquiry could not be sent from this page.", true);
         return;
       }
       submit.disabled = true;
       submitLabel.textContent = "Sending";
       prepared.hidden = true;
       try {
-        await timed(loadScript("https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js", "emailjs-sdk"), 10000);
-        if (!window.emailjs || !window.emailjs.send) throw new Error("Email service unavailable");
-        const params = Object.fromEntries(new FormData(form).entries());
-        params.product = mail.productName;
-        params.subject = mail.subject;
-        params.to_email = "sales@kaysonstechno.com";
-        await timed(window.emailjs.send(emailConfig.serviceId, emailConfig.templateId, params, { publicKey: emailConfig.publicKey }), 15000);
-        status.textContent = "The enquiry has been sent to the Kaysons sales office.";
-        form.reset();
+        const response = await timed(fetch("https://api.emailjs.com/api/v1.0/email/send", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ service_id: emailConfig.serviceId.trim(), template_id: emailConfig.templateId.trim(), user_id: emailConfig.publicKey.trim(), template_params: mail.params }),
+        }), 20000);
+        if (!response.ok) throw new Error("Not accepted");
+        steps.forEach((step) => { step.hidden = true; });
+        nav.hidden = true;
+        $(".form-steps", form).hidden = true;
+        $("[data-sent-email]", sent).textContent = mail.email;
+        sent.hidden = false;
+        say("");
+        sent.focus({ preventScroll: true });
+        sent.scrollIntoView({ block: "nearest" });
         track("generate_lead", { form_name: "contact_enquiry" });
       } catch (_) {
-        status.classList.add("is-error");
-        status.textContent = "Delivery could not be confirmed. The details are kept below so that you can email them.";
-        showPrepared(mail);
+        if (captchaState === "ready") { try { window.grecaptcha.reset(captchaId); } catch (e) { /* the widget may be gone */ } }
+        say("The enquiry could not be sent. Your details are kept below so that you can email them.", true);
+        showPrepared(mail, "Sending from this page did not succeed. Send the enquiry from your email application, or copy the text into an email to sales@kaysonstechno.com.");
       } finally {
         submit.disabled = false;
         submitLabel.textContent = "Send enquiry";

@@ -4,22 +4,22 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Contact | Kaysons Techno Equipments</title>
-<meta name="description" content="Sales and office contacts, works address with map, and enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
+<meta name="description" content="Sales and office contacts, works address with map, and technical enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
 <link rel="canonical" href="https://www.kaysonstechno.com/contact.html">
 <meta name="theme-color" content="#0a0a0a">
 <link rel="icon" href="kaysons-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="kaysons-mark.png">
 <meta property="og:type" content="website">
 <meta property="og:title" content="Contact | Kaysons Techno Equipments">
-<meta property="og:description" content="Sales and office contacts, works address with map, and enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
+<meta property="og:description" content="Sales and office contacts, works address with map, and technical enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
 <meta property="og:url" content="https://www.kaysonstechno.com/contact.html">
 <meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
 <link rel="preload" href="assets/fonts/inter-display-500.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="kaysons.css?v=4.1">
+<link rel="stylesheet" href="kaysons.css?v=5.0">
 <script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
 <script src="site-config.js" defer></script>
-<script src="kaysons.js?v=4.1" defer></script>
+<script src="kaysons.js?v=5.0" defer></script>
 </head>
 <body class="page-contact">
 <a class="skip" href="#main">Skip to content</a>
@@ -42,7 +42,7 @@
   <div class="wrap">
     <p class="label" data-reveal>Contact</p>
     <h1 class="display-2" data-reveal style="--i:1">Talk to the sales office.</h1>
-    <p class="lead" data-reveal style="--i:2">Send the specification, the area classification and the cable schedule. Drawings and data sheets can be attached to the email.</p><p class="where" data-reveal style="--i:3"><i></i><span>Works: Vitthal Udyognagar, Gujarat, India</span><a class="link" href="#works">Show on map <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></p>
+    <p class="lead" data-reveal style="--i:2">Send the specification, the area classification and the cable schedule. The enquiry form below asks for them step by step.</p><p class="where" data-reveal style="--i:3"><i></i><span>Works: Vitthal Udyognagar, Gujarat, India</span><a class="link" href="#works">Show on map <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></p>
   </div>
 </section><div class="wrap contact">
   <div data-stagger>
@@ -59,27 +59,75 @@
     </div>
   </div>
   <form class="form" id="enquiry-form" novalidate data-reveal>
-    <h2>Enquiry</h2>
-    <p class="form-intro">The form prepares an email to the sales office, which you send from your own email application.</p>
+    <div class="form-top">
+      <h2>Enquiry</h2>
+      <ol class="form-steps" aria-hidden="true"><li class="on"><b>1</b><span>Contact</span></li><li><b>2</b><span>Application</span></li><li><b>3</b><span>Requirement</span></li></ol>
+    </div>
     <div class="honeypot" aria-hidden="true"><label>Leave this field empty<input name="website" type="text" tabindex="-1" autocomplete="off"></label></div>
-    <div class="f-row">
-      <div class="fl"><input id="from-name" name="from_name" autocomplete="name" required maxlength="100" placeholder=" "><label for="from-name">Name</label><p class="field-error" id="from-name-error"></p></div>
-      <div class="fl"><input id="company" name="company" autocomplete="organization" required maxlength="160" placeholder=" "><label for="company">Company</label><p class="field-error" id="company-error"></p></div>
+    <fieldset class="step" data-step="1">
+      <legend><b>1</b>Contact</legend>
+      <div class="f-row"><div class="fl"><input id="company" name="company" type="text" autocomplete="organization" required maxlength="160" placeholder=" "><label for="company">Company</label><p class="field-error" id="company-error"></p></div><div class="fl"><input id="from-name" name="from_name" type="text" autocomplete="name" required maxlength="100" placeholder=" "><label for="from-name">Contact person</label><p class="field-error" id="from-name-error"></p></div></div>
+      <div class="f-row"><div class="fl"><input id="reply-to" name="reply_to" type="email" autocomplete="email" required maxlength="254" placeholder=" "><label for="reply-to">Email</label><p class="field-error" id="reply-to-error"></p></div><div class="fl"><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder=" "><label for="phone">Telephone, with country code</label><p class="field-error" id="phone-error"></p></div></div>
+      <div class="f-row"><div class="fl"><input id="country" name="country" type="text" autocomplete="country-name" required maxlength="80" placeholder=" "><label for="country">Country</label><p class="field-error" id="country-error"></p></div><div class="fl"><input id="city" name="city" type="text" autocomplete="address-level2" maxlength="80" placeholder=" "><label for="city">City<span class="opt">optional</span></label><p class="field-error" id="city-error"></p></div></div>
+      <div class="fl"><input id="project" name="project" type="text" maxlength="160" placeholder=" "><label for="project">Project name or reference<span class="opt">optional</span></label><p class="field-error" id="project-error"></p></div>
+    </fieldset>
+    <fieldset class="step" data-step="2">
+      <legend><b>2</b>Area of application</legend>
+      <p class="step-note">Everything in this step is optional. Leave blank what is not yet known.</p>
+      <div class="chips-grid">
+        <fieldset class="chips"><legend>Gas atmosphere</legend><div class="chips-row"><label class="chip"><input type="checkbox" name="gas_zone" value="Zone 1"><span>Zone 1</span></label><label class="chip"><input type="checkbox" name="gas_zone" value="Zone 2"><span>Zone 2</span></label></div></fieldset>
+        <fieldset class="chips"><legend>Dust atmosphere</legend><div class="chips-row"><label class="chip"><input type="checkbox" name="dust_zone" value="Zone 21"><span>Zone 21</span></label><label class="chip"><input type="checkbox" name="dust_zone" value="Zone 22"><span>Zone 22</span></label></div></fieldset>
+        <fieldset class="chips"><legend>Gas group</legend><div class="chips-row"><label class="chip"><input type="radio" name="gas_group" value="IIA"><span>IIA</span></label><label class="chip"><input type="radio" name="gas_group" value="IIB"><span>IIB</span></label><label class="chip"><input type="radio" name="gas_group" value="IIB + H2"><span>IIB + H2</span></label><label class="chip"><input type="radio" name="gas_group" value="IIC"><span>IIC</span></label></div></fieldset>
+        <fieldset class="chips"><legend>Temperature class</legend><div class="chips-row"><label class="chip"><input type="radio" name="temperature_class" value="T3"><span>T3</span></label><label class="chip"><input type="radio" name="temperature_class" value="T4"><span>T4</span></label><label class="chip"><input type="radio" name="temperature_class" value="T5"><span>T5</span></label><label class="chip"><input type="radio" name="temperature_class" value="T6"><span>T6</span></label></div></fieldset>
+        <fieldset class="chips"><legend>Ingress protection</legend><div class="chips-row"><label class="chip"><input type="radio" name="ingress_protection" value="IP65"><span>IP65</span></label><label class="chip"><input type="radio" name="ingress_protection" value="IP66"><span>IP66</span></label><label class="chip"><input type="radio" name="ingress_protection" value="Other"><span>Other</span></label></div></fieldset>
+        <fieldset class="chips"><legend>Installation</legend><div class="chips-row"><label class="chip"><input type="radio" name="installation" value="Indoor"><span>Indoor</span></label><label class="chip"><input type="radio" name="installation" value="Outdoor"><span>Outdoor</span></label></div></fieldset>
+      </div>
+      <div class="fl"><input id="ambient" name="ambient" type="text" maxlength="60" placeholder=" "><label for="ambient">Ambient temperature<span class="opt">optional</span></label><p class="field-error" id="ambient-error"></p></div>
+      <p class="step-note">Needed only if it lies outside −20 °C to +40 °C.</p>
+      <fieldset class="chips"><legend>Certification required</legend><div class="chips-row"><label class="chip"><input type="checkbox" name="certification" value="IECEx"><span>IECEx</span></label><label class="chip"><input type="checkbox" name="certification" value="ATEX"><span>ATEX</span></label><label class="chip"><input type="checkbox" name="certification" value="JPEx"><span>JPEx</span></label><label class="chip"><input type="checkbox" name="certification" value="PESO"><span>PESO</span></label><label class="chip"><input type="checkbox" name="certification" value="Other"><span>Other</span></label></div></fieldset>
+    </fieldset>
+    <fieldset class="step" data-step="3">
+      <legend><b>3</b>Requirement</legend>
+      <div class="fl"><select id="product" name="product"><option value="">Not specified</option><optgroup label="Enclosures"><option value="ex-d-enclosures">Flameproof enclosures Ex&nbsp;d</option><option value="ex-e-enclosures">Increased-safety enclosures Ex&nbsp;e</option></optgroup><optgroup label="Cable glands and accessories"><option value="cable-glands">Cable glands</option><option value="nipples-couplings">Nipples and couplings</option><option value="reducers-sockets">Reducers and sockets</option><option value="y-t-adaptors">Y and T adaptors</option><option value="elbows">Elbows</option><option value="blanking-plugs">Blanking plugs</option><option value="breather-plugs">Breather plugs</option></optgroup><option value="plugs-and-sockets">Plugs and sockets</option><option value="cover-mounted-devices">Cover mounting accessories</option><option value="connection-heads">Sensor and connector heads</option></select><label for="product">Product</label></div>
+      <div class="f-row"><div class="fl"><input id="quantity" name="quantity" type="text" maxlength="40" placeholder=" " inputmode="numeric"><label for="quantity">Quantity<span class="opt">optional</span></label><p class="field-error" id="quantity-error"></p></div><div class="fl"><input id="required-by" name="required_by" type="text" maxlength="60" placeholder=" "><label for="required-by">Delivery required by<span class="opt">optional</span></label><p class="field-error" id="required-by-error"></p></div></div>
+      <div class="fl"><textarea id="message" name="message" rows="4" required maxlength="6000" placeholder=" "></textarea><label for="message">Requirement</label><p class="field-error" id="message-error"></p></div>
+      <p class="step-note">What the equipment is for, its size, the cable entries and the components to be fitted.</p>
+      <details class="tech">
+        <summary><span>Add technical details</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></summary>
+        <div class="tech-in">
+          <h3>Electrical</h3>
+          <div class="f-row f-4"><div class="fl"><input id="voltage" name="rated_voltage" type="text" maxlength="30" placeholder=" "><label for="voltage">Rated voltage, V<span class="opt">optional</span></label><p class="field-error" id="voltage-error"></p></div><div class="fl"><input id="current" name="rated_current" type="text" maxlength="30" placeholder=" "><label for="current">Rated current, A<span class="opt">optional</span></label><p class="field-error" id="current-error"></p></div><div class="fl"><input id="frequency" name="frequency" type="text" maxlength="30" placeholder=" "><label for="frequency">Frequency, Hz<span class="opt">optional</span></label><p class="field-error" id="frequency-error"></p></div><div class="fl"><input id="power" name="power" type="text" maxlength="30" placeholder=" "><label for="power">Power, kW<span class="opt">optional</span></label><p class="field-error" id="power-error"></p></div></div>
+          <fieldset class="chips"><legend>Supply</legend><div class="chips-row"><label class="chip"><input type="radio" name="supply" value="AC"><span>AC</span></label><label class="chip"><input type="radio" name="supply" value="DC"><span>DC</span></label></div></fieldset>
+          <h3>Enclosure</h3>
+          <div class="f-row f-3"><div class="fl"><input id="size-l" name="size_length" type="text" maxlength="20" placeholder=" "><label for="size-l">Length, mm<span class="opt">optional</span></label><p class="field-error" id="size-l-error"></p></div><div class="fl"><input id="size-w" name="size_width" type="text" maxlength="20" placeholder=" "><label for="size-w">Width, mm<span class="opt">optional</span></label><p class="field-error" id="size-w-error"></p></div><div class="fl"><input id="size-h" name="size_height" type="text" maxlength="20" placeholder=" "><label for="size-h">Height, mm<span class="opt">optional</span></label><p class="field-error" id="size-h-error"></p></div></div>
+          <p class="step-note">Enclosure size, or the largest space available for it.</p>
+          <fieldset class="chips"><legend>Material</legend><div class="chips-row"><label class="chip"><input type="radio" name="material" value="Aluminium alloy"><span>Aluminium alloy</span></label><label class="chip"><input type="radio" name="material" value="Stainless steel"><span>Stainless steel</span></label></div></fieldset>
+          <h3>Cable entries</h3>
+          <div class="f-row f-3"><div class="fl"><input id="entries" name="entries" type="text" maxlength="20" placeholder=" "><label for="entries">Number of entries<span class="opt">optional</span></label><p class="field-error" id="entries-error"></p></div><div class="fl"><input id="thread" name="thread" type="text" maxlength="60" placeholder=" "><label for="thread">Thread, e.g. M25 or ¾ in NPT<span class="opt">optional</span></label><p class="field-error" id="thread-error"></p></div><div class="fl"><input id="cable-dia" name="cable_diameter" type="text" maxlength="30" placeholder=" "><label for="cable-dia">Cable outer diameter, mm<span class="opt">optional</span></label><p class="field-error" id="cable-dia-error"></p></div></div>
+          <fieldset class="chips"><legend>Cable</legend><div class="chips-row"><label class="chip"><input type="radio" name="cable" value="Armoured"><span>Armoured</span></label><label class="chip"><input type="radio" name="cable" value="Unarmoured"><span>Unarmoured</span></label></div></fieldset>
+        </div>
+      </details>
+      <fieldset class="chips"><legend>Documents you can send by reply</legend><div class="chips-row"><label class="chip"><input type="checkbox" name="documents" value="Wiring diagram"><span>Wiring diagram</span></label><label class="chip"><input type="checkbox" name="documents" value="Drawings or pictures"><span>Drawings or pictures</span></label><label class="chip"><input type="checkbox" name="documents" value="Technical description"><span>Technical description</span></label><label class="chip"><input type="checkbox" name="documents" value="I/O list"><span>I/O list</span></label></div></fieldset>
+      <fieldset class="chips"><legend>Has Kaysons supplied similar equipment to you before?</legend><div class="chips-row"><label class="chip"><input type="radio" name="supplied_before" value="Yes"><span>Yes</span></label><label class="chip"><input type="radio" name="supplied_before" value="No"><span>No</span></label></div></fieldset>
+      <label class="check" for="privacy-consent"><input id="privacy-consent" type="checkbox" name="privacy_consent" value="Yes" required><span>Kaysons may use these details to reply to this enquiry, as described in the <a href="legal.html#privacy">privacy policy</a>.</span></label>
+      <p class="field-error check-error" id="privacy-consent-error"></p>
+      <div class="captcha" data-captcha hidden></div>
+      <p class="field-error" id="captcha-error"></p>
+    </fieldset>
+    <div class="form-nav">
+      <button class="btn btn-line" type="button" data-back hidden>Back</button>
+      <button class="btn" type="button" data-next hidden>Continue <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
+      <button class="btn form-submit" type="submit"><span>Send enquiry</span> <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
     </div>
-    <div class="f-row">
-      <div class="fl"><input id="reply-to" name="reply_to" type="email" autocomplete="email" required maxlength="254" placeholder=" "><label for="reply-to">Email</label><p class="field-error" id="reply-to-error"></p></div>
-      <div class="fl"><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder=" "><label for="phone">Telephone, with country code</label><p class="field-error" id="phone-error"></p></div>
-    </div>
-    <div class="fl"><select id="product" name="product"><option value="">Not specified</option><optgroup label="Enclosures"><option value="ex-d-enclosures">Flameproof enclosures Ex&nbsp;d</option><option value="ex-e-enclosures">Increased-safety enclosures Ex&nbsp;e</option></optgroup><optgroup label="Cable glands and accessories"><option value="cable-glands">Cable glands</option><option value="nipples-couplings">Nipples and couplings</option><option value="reducers-sockets">Reducers and sockets</option><option value="y-t-adaptors">Y and T adaptors</option><option value="elbows">Elbows</option><option value="blanking-plugs">Blanking plugs</option><option value="breather-plugs">Breather plugs</option></optgroup><option value="plugs-and-sockets">Plugs and sockets</option><option value="cover-mounted-devices">Cover mounting accessories</option><option value="connection-heads">Sensor and connector heads</option></select><label for="product">Product</label></div>
-    <div class="fl"><textarea id="message" name="message" rows="4" required maxlength="6000" placeholder=" "></textarea><label for="message">Requirement</label><p class="field-error" id="message-error"></p></div>
-    <label class="check" for="privacy-consent"><input id="privacy-consent" type="checkbox" name="privacy_consent" value="Yes" required><span>Kaysons may use these details to reply to this enquiry, as described in the <a href="legal.html#privacy">privacy policy</a>.</span></label>
-    <p class="field-error check-error" id="privacy-consent-error"></p>
-    <button class="btn form-submit" type="submit"><span>Prepare enquiry email</span> <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
     <p class="form-status" role="status" aria-live="polite"></p>
+    <section class="sent" hidden aria-labelledby="sent-heading" tabindex="-1">
+      <h3 id="sent-heading">Enquiry sent</h3>
+      <p>Thank you. The sales office will reply to <b data-sent-email></b>. If drawings or data sheets would help, send them to sales@kaysonstechno.com and mention your company name.</p>
+    </section>
     <section class="prepared" hidden aria-labelledby="prepared-heading">
-      <h3 id="prepared-heading">Prepared enquiry</h3>
-      <p>Send it from your email application, or copy the text into an email to sales@kaysonstechno.com.</p>
-      <label class="sr-only" for="prepared-text">Prepared enquiry text</label>
+      <h3 id="prepared-heading">Send this enquiry by email</h3>
+      <p data-prepared-note>The enquiry is ready. Send it from your email application, or copy the text into an email to sales@kaysonstechno.com.</p>
+      <label class="sr-only" for="prepared-text">Enquiry text</label>
       <textarea id="prepared-text" readonly rows="8"></textarea>
       <div class="btn-row"><a class="btn" id="prepared-mail" href="mailto:sales@kaysonstechno.com">Open email application</a><button class="btn btn-line" id="copy-enquiry" type="button">Copy text</button></div>
     </section>
@@ -115,7 +163,7 @@
       <a href="tel:+917211116005">+91 72111 16005</a>
     </div>
   </div>
-  <p class="wrap ftr-sign" aria-hidden="true">Inside, an explosion. <b>Outside, nothing.</b></p>
+  <p class="wrap ftr-sign" aria-hidden="true">Engineered for <b>hazardous areas.</b></p>
   <div class="wrap ftr-base">
     <span>© 2026 Kaysons Techno Equipments Private Limited</span>
     <span class="ftr-live"><i></i>Works time <b data-clock>--:--</b> IST</span>
