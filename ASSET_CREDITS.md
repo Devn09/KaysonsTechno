@@ -5,3 +5,11 @@
 - Works photograph (`assets/kaysons-works*.webp`): supplied by Kaysons (640 px original), cleaned, enlarged and lightly toned.
 - Inter and Inter Display (`assets/fonts/`): SIL Open Font License 1.1, licence in `assets/fonts/Inter-LICENSE.txt`. Hosted locally; no font request leaves the site.
 - No stock photography. Third-party services load only when used: the Google map on the contact page when it comes into view, Google reCAPTCHA on the last step of the enquiry form once it is configured, and EmailJS when an enquiry is sent.
+
+## Version 6
+
+- `assets/models/kjc.js`: tessellated from `KJC H.step` supplied by Kaysons on 11 December 2026; cover operators, internal devices and cable glands are generic shapes made for this site.
+- `assets/models/gland.js`, `plug.js`, `operators.js`, `head.js`: illustrative models made for this site from simple shapes; they do not show a particular Kaysons product.
+- `assets/products/group-enclosures.webp`: KJC sizes A to H, tessellated from the STEP files supplied by Kaysons and drawn by the site's own stage.
+- `assets/products/group-gland.webp`, `group-plug.webp`, `group-operators.webp`, `group-head.webp`, `assets/hero/kjc-apart.webp`: pictures of the models above, drawn by the site's own stage.
+- `stage.js`: written for this site; no third-party code.

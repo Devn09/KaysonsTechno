@@ -12,13 +12,13 @@ A photograph slot is black, with a small label, until an image is given.
 
 WebP or JPEG. Photographs on a black or very dark background suit this design best: they continue the black of the page.
 
-## The enclosure on the home page
+## The live models on the home page
 
-The two pictures in `assets/hero/` are renders of the KJC H enclosure made from its STEP file: one from outside, one seen through. They must show exactly the same view, because the lens on the home page lays one over the other.
+`assets/models/kjc.js` is made from `KJC H.step` by `tools/stage/webmodel.py`. The casting, cover, base plate, lugs and the fourteen cover bolts are the CAD geometry; the operators on the cover, the devices and terminals on the mounting plate and the two cable glands are generic stand-ins added by the script.
 
-The STEP file holds the casting, the cover, the plates and the bolts. The cover operators, the cable glands and everything inside are generic stand-ins modelled for the picture, and the home page says so in its caption. `tools/render/` holds the scripts that made the pictures; with STEP models of the real operators and internal components the scene can be rebuilt accurately.
+The models for the other four groups (`gland.js`, `plug.js`, `operators.js`, `head.js`) are illustrative and built from simple shapes in the same script. To replace any of them with the real product, send its STEP file: the script reads STEP directly, splits the parts into groups and bakes the light. Each group in a model carries its own direction and distance of travel, which is what the "take it apart" movement uses.
 
-The four callouts shown when the enclosure is fully opened are in `XR_NOTES` in `tools/build_site.py` (position in per cent of the picture, side, text).
+The pictures on the products page (`assets/products/group-*.webp`) and the fallback picture `assets/hero/kjc-apart.webp` are taken from the same stage by `tools/stage/stills.py`. A photograph can replace any of them: keep the file name, 1800 x 1125 px, subject right of centre on a near-black ground, and remove the `credit` entry for that group in `tools/catalogue.py`.
 
 ## Series within a range
 

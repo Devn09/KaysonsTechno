@@ -10,16 +10,20 @@ A range may carry "image" (landscape) and "alt" for its sheet.
 """
 
 GROUPS = [
-    {"id": "enclosures", "title": "Enclosures", "image": "assets/products/kjc-enclosure.webp", "image_wide": "assets/products/kjc-enclosure-wide.webp",
-     "alt": "Kaysons KJC flameproof enclosure, cover bolted to the body",
+    {"id": "enclosures", "title": "Enclosures", "image_wide": "assets/products/group-enclosures.webp",
+     "alt": "Kaysons KJC flameproof enclosures in eight sizes, side by side", "credit": "KJC series, from Kaysons CAD", "style": "--fit:contain;--pos:60%",
      "lead": "Flameproof and increased-safety housings, from junction boxes to complete control stations."},
-    {"id": "cable-glands-accessories", "title": "Cable glands and accessories",
+    {"id": "cable-glands-accessories", "title": "Cable glands and accessories", "image_wide": "assets/products/group-gland.webp",
+     "alt": "Illustration of a cable gland taken apart along the cable", "credit": "Illustration",
      "lead": "Everything that completes a cable entry: glands, adaptors, reducers, elbows and plugs."},
-    {"id": "plugs-sockets", "title": "Plugs and sockets",
+    {"id": "plugs-sockets", "title": "Plugs and sockets", "image_wide": "assets/products/group-plug.webp",
+     "alt": "Illustration of a plug withdrawn from its socket", "credit": "Illustration",
      "lead": "Power connections for portable and maintenance equipment in the hazardous area."},
-    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories",
+    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories", "image_wide": "assets/products/group-operators.webp",
+     "alt": "Illustration of an indicator lamp, a push button, a selector switch and an emergency stop on a cover", "credit": "Illustration",
      "lead": "The operators and lamps that turn an enclosure into a control station."},
-    {"id": "sensor-heads", "title": "Sensor and connector heads",
+    {"id": "sensor-heads", "title": "Sensor and connector heads", "image_wide": "assets/products/group-head.webp",
+     "alt": "Illustration of a connection head with its screw cover lifted", "credit": "Illustration",
      "lead": "Termination heads for temperature sensors and heating elements."},
 ]
 
@@ -38,7 +42,7 @@ RANGES = [
         "features": ["Empty enclosures and terminal boxes", "Terminal quantity and size set by the application"],
     },
     {
-        "id": "cable-glands", "group": "cable-glands-accessories", "title": "Cable glands",
+        "id": "cable-glands", "image": "assets/products/group-gland.webp", "alt": "Illustration of a cable gland taken apart along the cable", "credit": "Illustration", "group": "cable-glands-accessories", "title": "Cable glands",
         "lead": "Glands for armoured and unarmoured cables.",
         "text": "A gland retains the cable, seals on its sheath and carries the type of protection of the enclosure through the entry.",
         "features": ["Double compression: sealed on the inner and the outer sheath", "Selected by cable diameter"],
@@ -80,19 +84,19 @@ RANGES = [
         "features": ["Breathing and draining in one device"],
     },
     {
-        "id": "plugs-and-sockets", "group": "plugs-sockets", "title": "Plugs and sockets",
+        "id": "plugs-and-sockets", "image": "assets/products/group-plug.webp", "alt": "Illustration of a plug withdrawn from its socket", "credit": "Illustration", "group": "plugs-sockets", "title": "Plugs and sockets",
         "lead": "Plug, socket and switch-socket assemblies for portable and maintenance equipment.",
         "text": "Switch-socket arrangements isolate the contacts before the plug is inserted or withdrawn.",
         "features": ["Wall-mounted sockets with matching plugs", "Current rating and number of poles to requirement"],
     },
     {
-        "id": "cover-mounted-devices", "group": "cover-mounting-accessories", "title": "Cover mounting accessories",
+        "id": "cover-mounted-devices", "image": "assets/products/group-operators.webp", "alt": "Illustration of operators and lamps on a cover", "credit": "Illustration", "group": "cover-mounting-accessories", "title": "Cover mounting accessories",
         "lead": "Push buttons, selector switches and indicating lamps fitted through an enclosure cover.",
         "text": "Each device passes through the cover on a joint that maintains the type of protection, and acts on a contact block or lamp unit inside.",
         "features": ["Push buttons and selector switches", "Indicating lamps"],
     },
     {
-        "id": "connection-heads", "group": "sensor-heads", "title": "Sensor and connector heads",
+        "id": "connection-heads", "image": "assets/products/group-head.webp", "alt": "Illustration of a connection head with its screw cover lifted", "credit": "Illustration", "group": "sensor-heads", "title": "Sensor and connector heads",
         "lead": "Connection heads for resistance thermometers, thermocouples and heaters.",
         "text": "The head houses the terminal block at the end of a sensor or heating element and provides the cable entry.",
         "features": ["RTD, thermocouple and heater terminations", "Multipurpose heads for general terminations"],

@@ -13,7 +13,7 @@ import sys
 sys.dont_write_bytecode = True
 from catalogue import GROUPS, RANGES  # noqa: E402
 
-VER = "5.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
+VER = "6.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
 SITE = "https://www.kaysonstechno.com/"
 MAPS = "https://maps.app.goo.gl/dc6hkpB1cHCBP7jx9?g_st=ic"
 MAP_EMBED = "https://www.google.com/maps?q=Kaysons%20Techno%20Equipments%20Pvt.%20Ltd.%2C%201802%2F7%2C%20Phase%20IV%2C%20GIDC%20Estate%2C%20Vitthal%20Udyognagar%2C%20Gujarat%20388121&output=embed"
@@ -159,47 +159,65 @@ def phead(label, h1, lead="", cls="display-2", extra=""):
 
 # --------------------------------------------------------------------------- pages
 
-# callouts shown over the enclosure once it is fully opened: x %, y %, side, text
-XR_NOTES = [
-    (41.6, 34.2, "left", "Devices on DIN rail"),
-    (63.7, 43.2, "right", "Contact blocks"),
-    (43.2, 56.0, "left", "Terminals"),
-    (54.9, 71.2, "right", "Cable entries"),
-]
-
 WORKS_IMG = '''<img src="assets/kaysons-works.webp" srcset="assets/kaysons-works-800.webp 800w, assets/kaysons-works.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1600" alt="The Kaysons works at Vitthal Udyognagar, seen from the entrance drive" loading="lazy" decoding="async">'''
 
 
+STAGE_OBJECT = {"enclosures": "kjc", "cable-glands-accessories": "gland", "plugs-sockets": "plug", "cover-mounting-accessories": "operators", "sensor-heads": "head"}
+
+
+def tags(name, items):
+    lis = "".join(f'<li data-a="{a}"><i></i><span>{e(t)}</span></li>' for a, t in items)
+    return f'<ul class="tags" data-tags="{name}" aria-hidden="true">{lis}</ul>'
+
+
 def home():
-    items = ""
+    rows = ""
     for g in GROUPS:
         n = sum(1 for r in RANGES if r["group"] == g["id"])
-        ph = photo(g.get("image"), g.get("alt", g["title"]), extra=f'<span class="ph-open">{ARROW}</span>')
-        items += f'''<a class="hz-item" href="products.html#group-{g["id"]}" data-cursor="View">{ph}<span class="hz-cap"><h3>{e(g["title"])}</h3><span>{n} {"range" if n == 1 else "ranges"}</span></span></a>'''
-    items += f'''<a class="hz-item hz-end" href="products.html" data-cursor="View"><span class="hz-end-in"><span>All twelve ranges</span>{ARROW}</span></a>'''
+        rows += f'''<li data-object="{STAGE_OBJECT[g["id"]]}"><a href="products.html#group-{g["id"]}"><span class="rg-title">{e(g["title"])}</span><span class="rg-meta">{n} {"range" if n == 1 else "ranges"} {ARROW}</span></a></li>'''
     sectors = ["Oil and gas", "Refineries", "Petrochemicals", "Chemicals", "Pharmaceuticals", "Mining", "Power", "Process industries"]
     track = "".join(f"<span>{e(s)}</span><i></i>" for s in sectors)
     track_dup = "".join(f'<span aria-hidden="true">{e(s)}</span><i aria-hidden="true"></i>' for s in sectors)
-    notes = "".join(f'<li style="--x:{x}%;--y:{y}%" class="{side}"><i></i><span>{e(t)}</span></li>' for x, y, side, t in XR_NOTES)
-    main = f'''<section class="hero" id="top">
-  <div class="hero-stick">
-    <div class="xr" data-xray>
-      <div class="xr-box">
-        <img class="xr-out" src="assets/hero/kjc-outside.webp" srcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" sizes="(min-width: 900px) 46vw, 96vw" width="1500" height="1875" alt="Kaysons KJC flameproof enclosure with indicator lamps, push buttons, a selector switch and an emergency stop fitted in the cover" fetchpriority="high" decoding="async">
-        <img class="xr-in" src="assets/hero/kjc-inside.webp" srcset="assets/hero/kjc-inside-900.webp 900w, assets/hero/kjc-inside.webp 1500w" sizes="(min-width: 900px) 46vw, 96vw" width="1500" height="1875" alt="" aria-hidden="true" decoding="async">
-        <i class="xr-ring" aria-hidden="true"></i>
-        <ul class="xr-notes" aria-hidden="true">{notes}</ul>
-      </div>
-    </div>
+    main = f'''<div class="stage-wrap" aria-hidden="true"><div class="stage-glow"></div><canvas class="stage" id="stage" data-ver="{VER}"></canvas></div>
+<section class="ch ch-hero" id="top">
+  <div class="ch-pin" data-cursor="Drag">
     <div class="wrap hero-copy">
       <h1 class="display"><span class="ln"><span>Engineered for</span></span> <span class="ln"><span>hazardous areas.</span></span></h1>
       <p class="hero-sub" data-reveal style="--i:4">Flameproof and increased-safety enclosures, cable glands and control equipment, designed and made by Kaysons in Gujarat since 1996.</p>
       <div class="btn-row" data-reveal style="--i:5"><a class="btn btn-light" href="products.html">Explore products {ARROW}</a><a class="btn btn-ghost" href="about.html">About Kaysons</a></div>
     </div>
+    <figure class="still still-hero"><img src="assets/hero/kjc-outside.webp" srcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" sizes="(min-width: 900px) 46vw, 90vw" width="1500" height="1875" alt="Kaysons KJC flameproof enclosure with indicator lamps, push buttons, a selector switch and an emergency stop fitted in the cover" fetchpriority="high" decoding="async"></figure>
     <div class="wrap hero-hud">
-      <p class="hud-hint"><i aria-hidden="true"></i><span data-hint data-fine="Move over the enclosure to look inside" data-touch="Scroll to look inside">Scroll to look inside</span></p>
-      <p class="hud-cap">KJC enclosure with cover operators. Internal layout shown for illustration.</p>
+      <p class="hud-hint"><i aria-hidden="true"></i><span data-hint data-fine="Drag to turn it. Scroll to look inside." data-touch="Swipe to turn it. Scroll to look inside.">Scroll to look inside.</span></p>
+      <p class="hud-cap">KJC enclosure, drawn live from Kaysons CAD.</p>
     </div>
+  </div>
+</section>
+<section class="ch ch-xray">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap ch-copy">
+      <p class="label">Inside</p>
+      <h2 class="display-2">See straight through it.</h2>
+      <p class="ch-text">Operators on the cover, switchgear on the mounting plate, terminals and cable entries below.</p>
+    </div>
+    <figure class="still"><img src="assets/hero/kjc-inside-900.webp" width="900" height="1125" alt="The same enclosure seen through, with the devices and terminals inside" loading="lazy" decoding="async"></figure>
+    {tags("xray", [("devices", "Devices on DIN rail"), ("blocks", "Contact blocks"), ("terminals", "Terminals"), ("entries", "Cable entries")])}
+    <p class="wrap ch-note">Internal layout shown for illustration.</p>
+  </div>
+</section>
+<section class="ch ch-apart">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap ch-copy">
+      <p class="label">Construction</p>
+      <h2 class="display-2">Then take it apart.</h2>
+      <ol class="apart-steps">
+        <li>Fourteen fasteners release the cover.</li>
+        <li>The cover lifts away with its operators.</li>
+        <li>The mounting plate slides out with the equipment on it.</li>
+      </ol>
+    </div>
+    <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="The enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
+    {tags("apart", [("bolts", "Cover fasteners"), ("cover", "Cover and operators"), ("plate", "Mounting plate"), ("body", "Body")])}
   </div>
 </section>
 <section class="statement" id="statement">
@@ -210,11 +228,13 @@ def home():
     </div>
   </div>
 </section>
-<section class="hz" id="groups" aria-label="Product groups">
-  <div class="hz-stick">
-    <div class="wrap hz-head"><h2 data-reveal>Five product groups</h2><p class="hz-count" aria-hidden="true"><b>01</b><span>/ 05</span></p></div>
-    <div class="hz-track" data-hz>{items}</div>
-    <div class="wrap"><div class="hz-bar" aria-hidden="true"><i></i></div></div>
+<section class="ch ch-range" id="groups" aria-label="Product groups">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap range-in">
+      <p class="label">Five product groups</p>
+      <ol class="range-list">{rows}</ol>
+      <p class="range-note" data-note data-cad="Drawn from Kaysons CAD." data-ill="Illustrative model.">Twelve ranges in five groups.</p>
+    </div>
   </div>
 </section>
 <section class="works" id="works">
@@ -239,8 +259,8 @@ def home():
     return page("index.html", "Kaysons Techno Equipments | Electrical equipment for hazardous areas",
                 "Flameproof and increased-safety enclosures, cable glands, entry accessories, plugs and sockets and sensor heads for hazardous areas, from Kaysons Techno Equipments Pvt. Ltd., Gujarat.",
                 "home", main, cta=("Have a project in a hazardous area?", "Contact the sales office", "contact.html"),
-                extra_head=ORG_LD + '<link rel="preload" as="image" href="assets/hero/kjc-outside.webp" imagesrcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" imagesizes="(min-width: 900px) 46vw, 96vw" fetchpriority="high">\n',
-                scripts=f'<script src="home.js?v={VER}" defer></script>\n')
+                extra_head=ORG_LD + '<link rel="preload" as="image" href="assets/hero/kjc-outside.webp" imagesrcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" imagesizes="(min-width: 900px) 46vw, 90vw" fetchpriority="high">\n',
+                scripts=f'<script src="stage.js?v={VER}" defer></script>\n<script src="home.js?v={VER}" defer></script>\n')
 
 
 def sheet(r):
@@ -256,7 +276,7 @@ def sheet(r):
   <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close {CLOSE}</a>
-    {photo(r.get("image"), r.get("alt", r["title"]), tag="div")}
+    {photo(r.get("image"), r.get("alt", r["title"]), tag="div", extra=(f'<span class="ph-credit">{e(r["credit"])}</span>' if r.get("credit") else ""))}
     <div class="sheet-body">
       <p class="label">{e(GROUP_TITLE[r["group"]])}</p>
       <h2 id="t-{r["id"]}">{e(r["title"])}</h2>
@@ -283,7 +303,7 @@ def products():
         n = len(rs)
         opened = i == 0
         panels += f'''<article class="acc-item{" is-open" if opened else ""}" id="group-{g["id"]}" data-group="{g["id"]}">
-      {photo(g.get("image_wide", g.get("image")), g.get("alt", g["title"]), tag="div")}
+      {photo(g.get("image_wide", g.get("image")), g.get("alt", g["title"]), tag="div", extra=(f'<span class="ph-credit">{e(g["credit"])}</span>' if g.get("credit") else ""), attrs=(f' style="{g["style"]}"' if g.get("style") else ""))}
       <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="{"true" if opened else "false"}" aria-controls="acc-{g["id"]}"><span class="acc-num">{i + 1:02d}</span><span class="acc-title">{e(g["title"])}</span><span class="acc-count">{n} {"range" if n == 1 else "ranges"}</span></button></h2>
       <div class="acc-body" id="acc-{g["id"]}">
         <div class="acc-body-in">

@@ -1,0 +1,12 @@
+<!doctype html><meta charset="utf-8"><title>stage test</title>
+<style>html,body{margin:0;height:100%;background:#08090b}canvas{position:fixed;inset:0;width:100vw;height:100vh;display:block}body{background:radial-gradient(120% 90% at 62% 45%, #1c1e23 0%, #0a0b0d 55%, #050506 100%)}</style>
+<canvas id="c"></canvas><script src="stage.js"></script><script>
+const q = new URLSearchParams(location.search), num = (k, d) => q.has(k) ? parseFloat(q.get(k)) : d;
+if (q.get('bg') === '0') { document.documentElement.style.background = 'transparent'; document.body.style.background = 'transparent'; }
+const st = KStage.create(document.getElementById("c"), { preserve: true, maxPixels: 6e6 });
+st.manual(); window.st = st;
+const T = st.target; T.yaw = num("yaw", -30); T.pitch = num("pitch", -8); T.explode = num("e", 0); T.xray = num("x", 0); T.sway = 0;
+T.rect = (q.get("rect") || "0.05,0.05,0.95,0.95").split(",").map(Number);
+if (q.has("lens")) { const l = q.get("lens").split(",").map(Number); st.lens.x = l[0]; st.lens.y = l[1]; st.lens.size = l[2]; st.lens.on = 1; st.lens.r = l[2]; }
+st.show(q.get("o") || "kjc").then(() => { st.jump(); st.render(0); st.render(16); st.jump(); st.render(1000); window.DONE = true; }).catch(e => { window.DONE = "ERR " + e.message; });
+</script>

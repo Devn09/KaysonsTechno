@@ -1,3 +1,16 @@
+# Version 6 — 11 December 2026
+
+Requested: the site did not flow as a whole, the products page looked unchanged, and the phone showed half of the render.
+
+- Home page rebuilt around a live 3D model of the KJC enclosure (WebGL 2, no libraries, `stage.js`). One model stays on screen from the first screen to the product groups: it assembles on opening, turns when dragged, shows its inside under the mouse, turns see-through, comes apart into fasteners, cover, mounting plate and body, reassembles behind the statement, and gives way to a model for each product group.
+- The model is fitted to the free space on every frame, so the whole enclosure is visible on a phone; on a phone the parts lift upwards, on a wide window they lay out sideways.
+- The old picture lens, the sideways product strip and the white statement section are gone; the home page is one dark piece from top to bottom.
+- Products page: every group panel of the image accordion now has a picture (the KJC sizes side by side from CAD; illustrations for the other four groups), the page opens dark, and the accordion sits on the first screen. Four range sheets gained the same pictures.
+- Inner pages open with a dark head so that every page starts the same way as the home page.
+- Models: `assets/models/kjc.js` from `KJC H.step`; `gland.js`, `plug.js`, `operators.js`, `head.js` are illustrative. Light is baked into each model for the assembled and the taken-apart state.
+- Fallback: still pictures and plain sections without WebGL 2, with reduced motion, or without JavaScript.
+- Fixed: the captcha message on the enquiry form now appears directly under the captcha.
+
 # Version 5 — 11 December 2026
 
 - Home page: the explosion scene and the line "Inside, an explosion. Outside, nothing." are gone. The hero is now the KJC H enclosure, rendered from its STEP file with cover operators fitted, and a lens that shows the inside; scrolling opens it fully. Headline: "Engineered for hazardous areas."
