@@ -1,3 +1,12 @@
+# Version 7 — 11 December 2026
+
+Requested: the home page revolved around the enclosure and did not read as a home page for Kaysons; make it central; enhance the About page; the products page is good.
+
+- Home page reordered around Kaysons: opening statement about the company with three facts, the brand sentence, "What Kaysons makes" (five groups, each with its model, link to Products), "Made under one roof" (the enclosure taken apart, link to the process on the About page), approvals (link to About), industries, the works, contact. The separate "See straight through it" chapter is gone; the see-through view is now a short moment before the enclosure comes apart, and the mouse lens stays on the first screen.
+- About page rebuilt: dark like the rest of the site; head with the works photograph; Kaysons in four figures (1996, years since, twelve ranges, one site) that count up; the company text; "From drawing to final test" as a pinned section in which the live enclosure follows the four steps; quality and approvals as before.
+- New file `about.js`. The About page now also loads `stage.js` and the KJC model.
+- Products and Contact pages unchanged.
+
 # Version 6 — 11 December 2026
 
 Requested: the site did not flow as a whole, the products page looked unchanged, and the phone showed half of the render.

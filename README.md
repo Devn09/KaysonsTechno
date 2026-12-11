@@ -1,6 +1,6 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 6, 11 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page draws the KJC enclosure live in the browser with WebGL 2.
+Version 7, 11 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
 
 To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
@@ -10,18 +10,19 @@ Replace the previous website files as a complete set (delete the old files first
 
 | File | Content |
 | --- | --- |
-| `index.html` | The KJC enclosure drawn live: turn it, look inside it, take it apart; brand statement; the five product groups, each with its own model; the works and its location; industries |
+| `index.html` | Kaysons first: opening statement beside the live KJC enclosure, the brand sentence, what Kaysons makes (five groups, each with its own model), how it is made (the enclosure taken apart), approvals, industries, the works and its location. Each part links to the page that carries the detail |
 | `products.html` | The five product groups as an image accordion; each range opens as a side sheet |
-| `about.html` | Company and works photograph, how the equipment is made, quality and approvals |
+| `about.html` | The works photograph, Kaysons in four figures, the company, the four-step process shown on the live enclosure, quality and approvals |
 | `contact.html` | Contacts, the three-step technical enquiry form, map of the works |
 | `legal.html`, `404.html` | Privacy and terms (footer link); page not found |
 
-Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) and `home.js` only on the home page. The models are in `assets/models/`.
+Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) with `home.js` on the home page and with `about.js` on the About page. The models are in `assets/models/`.
 
 ## What moves, and how it degrades
 
 - Opening curtain with the logo, once per visit.
-- Home page: one live model stays on screen and the scroll position decides how it stands. First screen: the enclosure assembles itself; dragging (or swiping) turns it, and with a mouse, moving over it shows the inside through a round lens. Scrolling on makes the shell see-through with four labels, then takes it apart (fasteners, cover with operators, mounting plate, body), then puts it back together behind the brand statement, then brings each product group's model on stage in turn.
+- Home page: the live enclosure assembles itself beside the opening statement; dragging (or swiping) turns it, and with a mouse, moving over it shows the inside through a round lens. It steps back behind the brand sentence, gives way to a model for each of the five product groups, then returns, turns see-through and comes apart (fasteners, cover with operators, mounting plate, body) for "Made under one roof".
+- About page: the four figures count up once. In "From drawing to final test" the same enclosure follows the four steps: seen through as a drawing, taken apart as castings, turned as a finished unit, squared up for test.
 - The model always fits the window, on a phone as well, because the stage measures the model and the space on every frame.
 - Without WebGL 2 (very old browsers), with "reduce motion" switched on, or if the model cannot load, the home page shows still pictures in plain sections instead.
 - Products: the image accordion opens a group on hover, click or with the arrow keys; on a phone the panels stack and open on tap.

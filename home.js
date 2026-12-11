@@ -50,30 +50,29 @@
     root.classList.add("stage-on");
     window.KAYSONS_STAGE = stage;
     const wrap = $(".stage-wrap");
-    const hero = $(".ch-hero"), xr = $(".ch-xray"), ap = $(".ch-apart"), rg = $(".ch-range"), statement = $(".statement");
+    const hero = $(".ch-hero"), ap = $(".ch-apart"), rg = $(".ch-range"), statement = $(".statement");
     const items = $$(".range-list li"), objects = items.map((li) => li.dataset.object);
-    const steps = $$(".apart-steps li"), note = $("[data-note]");
-    const tagSets = { xray: $$('[data-tags="xray"] li'), apart: $$('[data-tags="apart"] li') };
+    const note = $("[data-note]");
+    const tagSets = { apart: $$('[data-tags="apart"] li') };
     const hint = $("[data-hint]");
     if (hint) hint.textContent = fine ? hint.dataset.fine : hint.dataset.touch;
     const T = stage.target;
     const VIEW = { kjc: [24, -8], gland: [-24, 13], operators: [-34, -9], plug: [-46, -8], head: [-22, 15] };
     const R = {};          /* the rectangle the model must fit in, per chapter, as fractions of the window */
-    let wide = true, vis = 1, shownStep = -2, shownItem = -2, tagX = 0, tagA = 0, zone = "hero", ready = false;
+    let wide = true, vis = 1, shownItem = -2, tagA = 0, zone = "hero", ready = false;
 
     const below = (el, vh) => { const p = el.closest(".ch-pin"); return (el.offsetTop + el.offsetHeight + (p ? 0 : 0)) / vh; };
     const layout = () => {
       const vw = window.innerWidth, vh = window.innerHeight;
       wide = vw >= 900;
       if (wide) {
-        R.hero = [0.47, 0.13, 0.97, 0.94]; R.xray = [0.43, 0.12, 0.97, 0.93]; R.apart = [0.40, 0.14, 0.985, 0.93];
+        R.hero = [0.47, 0.13, 0.97, 0.94]; R.apart = [0.40, 0.14, 0.985, 0.93];
         R.rest = [0.28, 0.12, 0.72, 0.88]; R.range = [0.54, 0.15, 0.96, 0.87];
       } else {
         const top = (sel, gap) => { const el = $(sel); return el ? clamp(below(el, vh) + gap, 0.2, 0.62) : 0.4; };
         const list = $(".range-in");
         R.hero = [0.06, top(".hero-copy", 0.02), 0.94, 0.905];
-        R.xray = [0.07, top(".ch-xray .ch-copy", 0.02), 0.93, 0.90];
-        R.apart = [0.09, top(".ch-apart .ch-copy", 0.02), 0.91, 0.84];
+        R.apart = [0.09, top(".ch-apart .ch-copy", 0.02), 0.91, 0.93];
         R.rest = [0.14, 0.2, 0.86, 0.8];
         R.range = [0.14, 0.115, 0.86, list ? clamp(list.offsetTop / vh - 0.03, 0.3, 0.6) : 0.48];
       }
@@ -85,35 +84,19 @@
     const fade = (el, o) => { o = Math.round(o * 100) / 100; if (el._co !== o) { el._co = o; el.style.setProperty("--co", o); } };
     /* where the model should stand for the present scroll position */
     const compute = ({ vh }) => {
-      const rx = xr.getBoundingClientRect(), ra = ap.getBoundingClientRect(), rr = rg.getBoundingClientRect(), hs = statement.offsetHeight;
-      let object = "kjc", yaw, pitch, explode = 0, xray = 0, rect, sway = 1, show = 1, step = -1, item = -1;
-      tagX = 0; tagA = 0;
+      const rs = statement.getBoundingClientRect(), rr = rg.getBoundingClientRect(), ra = ap.getBoundingClientRect();
+      let object = "kjc", yaw, pitch, explode = 0, xray = 0, rect, sway = 1, show = 1, item = -1;
+      tagA = 0;
       const ya = wide ? -56 : -34, pa = wide ? -13 : -57;      /* the view for the parts laid out: sideways on a wide window, upwards on a phone */
-      if (rx.top > 0) {
-        zone = "hero";
-        const k = clamp(1 - rx.top / vh, 0, 1);
-        yaw = lerp(-30, -26, k); pitch = -8; rect = mix4(R.hero, R.xray, smooth(0.15, 1, k));
-      } else if (ra.top > 0) {
-        zone = "xray";
-        const p = progressOf(xr, vh);
-        yaw = lerp(-26, 8, p); pitch = lerp(-8, -5, p); rect = R.xray; sway = 0.5;
-        xray = smooth(0.04, 0.32, p) * (1 - smooth(0.84, 0.985, p));
-        tagX = smooth(0.30, 0.42, p) * (1 - smooth(0.76, 0.84, p));
-      } else if (ra.bottom > vh) {
-        zone = "apart";
-        const p = progressOf(ap, vh), turn = smooth(0, 0.3, p);
-        yaw = lerp(8, ya, turn); pitch = lerp(-5, pa, turn); rect = mix4(R.xray, R.apart, smooth(0, 0.22, p)); sway = 0.25;
-        explode = clamp((p - 0.05) / 0.77, 0, 1);
-        tagA = 1; step = p < 0.02 ? -1 : explode < 0.36 ? 0 : explode < 0.68 ? 1 : 2;
-      } else if (rr.top > 0) {
-        zone = "rest";
-        const k = clamp(1 - rr.top / (vh + hs), 0, 1);
-        explode = 1 - smooth(0.02, 0.42, k); tagA = 1 - smooth(0, 0.12, k); step = k < 0.1 ? 2 : -1;
-        yaw = lerp(ya, VIEW.kjc[0], smooth(0.05, 0.7, k)); pitch = lerp(pa, VIEW.kjc[1], smooth(0.05, 0.6, k));
-        rect = k < 0.5 ? mix4(R.apart, R.rest, smooth(0.1, 0.5, k)) : mix4(R.rest, R.range, smooth(0.62, 1, k));
-        show = 1 - 0.68 * smooth(0.22, 0.42, k) * (1 - smooth(0.74, 0.96, k)); sway = 0.6;
-        if (k > 0.82) item = 0;
-      } else {
+      if (rr.top > 0) {
+        /* first screen, then the statement: the enclosure steps back behind the sentence */
+        const ks = clamp(1 - rs.top / vh, 0, 1), kr = clamp(1 - rr.top / vh, 0, 1);
+        zone = ks < 0.12 ? "hero" : "rest";
+        yaw = lerp(lerp(-30, -8, smooth(0, 1, ks)), VIEW.kjc[0], smooth(0, 1, kr)); pitch = -8;
+        rect = kr > 0 ? mix4(R.rest, R.range, smooth(0.2, 1, kr)) : mix4(R.hero, R.rest, smooth(0.15, 0.9, ks));
+        show = 1 - 0.68 * smooth(0.3, 0.8, ks) * (1 - smooth(0.3, 0.92, kr)); sway = 1 - 0.4 * ks;
+        if (kr > 0.82) item = 0;
+      } else if (rr.bottom > vh) {
         zone = "range";
         const p = progressOf(rg, vh), f = p * objects.length;
         item = Math.min(objects.length - 1, Math.floor(f));
@@ -121,15 +104,30 @@
         object = objects[item];
         yaw = VIEW[object][0] + (q - 0.5) * 14; pitch = VIEW[object][1]; rect = R.range; sway = 0.7;
         explode = object === "kjc" ? 0 : smooth(0.16, 0.74, q) * 0.94;
-        show = 1 - clamp((vh - rr.bottom) / (vh * 0.55), 0, 1);
+      } else if (ra.top > 0) {
+        /* between the product groups and the works: back to the enclosure */
+        zone = "turn";
+        const k = clamp(1 - ra.top / vh, 0, 1);
+        yaw = lerp(VIEW.kjc[0], 8, smooth(0, 1, k)); pitch = lerp(-8, -5, k); rect = mix4(R.range, R.apart, smooth(0.1, 1, k)); sway = 0.5;
+      } else if (ra.bottom > vh) {
+        zone = "apart";
+        const p = progressOf(ap, vh), turn = smooth(0.2, 0.46, p);
+        yaw = lerp(8, ya, turn); pitch = lerp(-5, pa, turn); rect = R.apart; sway = 0.25;
+        xray = smooth(0.02, 0.1, p) * (1 - smooth(0.2, 0.3, p));
+        explode = clamp((p - 0.28) / 0.6, 0, 1);
+        tagA = 1;
+      } else {
+        zone = "after";
+        const k = clamp((vh - ra.bottom) / (vh * 0.7), 0, 1);
+        yaw = ya; pitch = pa; rect = R.apart; explode = 1 - smooth(0, 0.8, k); tagA = 1 - smooth(0, 0.15, k); sway = 0.25;
+        show = 1 - smooth(0.25, 1, k);
       }
-      fade(hero, smooth(0.3, 0.72, rx.top / vh));
-      for (const [el, r] of [[xr, rx], [ap, ra], [rg, rr]]) fade(el, (1 - smooth(0.03, 0.24, r.top / vh)) * smooth(0.6, 0.9, r.bottom / vh));
+      fade(hero, smooth(0.25, 0.7, rs.top / vh));
+      for (const [el, r] of [[rg, rr], [ap, ra]]) fade(el, (1 - smooth(0.03, 0.24, r.top / vh)) * smooth(0.6, 0.9, r.bottom / vh));
       T.object = object; T.yaw = yaw; T.pitch = pitch; T.explode = explode; T.xray = xray; T.sway = sway;
       for (let i = 0; i < 4; i++) T.rect[i] = rect[i];
       if (Math.abs(show - vis) > 0.002) { vis = show; wrap.style.setProperty("--stage", vis.toFixed(3)); }
       stage.active = ready && vis > 0.01;
-      if (step !== shownStep) { shownStep = step; steps.forEach((li, i) => li.classList.toggle("is-on", i === step)); }
       if (item !== shownItem) {
         shownItem = item;
         items.forEach((li, i) => li.classList.toggle("is-on", i === item));
@@ -153,7 +151,6 @@
     };
     stage.onframe = (st) => {
       const A = st.anchors, box = st.box || { cx: 0, cy: 0 }, isK = st.current === "kjc";
-      for (const li of tagSets.xray) place(li, isK && A[li.dataset.a], tagX, box.cx);
       for (const li of tagSets.apart) {
         const a = isK && A[li.dataset.a];
         const o = a ? tagA * (li.dataset.a === "body" ? smooth(0.45, 0.7, st.state.explode) : smooth(0.45, 0.8, a.open)) : 0;
@@ -179,7 +176,7 @@
         stage.grab(dx * 0.32, held.touch ? 0 : dy * 0.16);
       }
       if (fine && ev.pointerType === "mouse") {
-        const on = !held && zone === "hero" && window.scrollY < window.innerHeight * 0.35 && free(ev.target) && inRect(ev.clientX, ev.clientY);
+        const on = !held && zone === "hero" && window.scrollY < window.innerHeight * 0.3 && free(ev.target) && inRect(ev.clientX, ev.clientY);
         stage.lens.x = ev.clientX; stage.lens.y = ev.clientY; stage.lens.on = on ? 1 : 0;
         stage.lens.size = Math.min(window.innerWidth, window.innerHeight) * 0.17;
       }

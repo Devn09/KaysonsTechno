@@ -16,10 +16,12 @@
 <meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
 <link rel="preload" href="assets/fonts/inter-display-500.woff" as="font" type="font/woff" crossorigin>
 <link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
-<link rel="stylesheet" href="kaysons.css?v=6.0">
+<link rel="stylesheet" href="kaysons.css?v=7.0">
 <script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
 <script src="site-config.js" defer></script>
-<script src="kaysons.js?v=6.0" defer></script>
+<script src="kaysons.js?v=7.0" defer></script>
+<script src="stage.js?v=7.0" defer></script>
+<script src="about.js?v=7.0" defer></script>
 </head>
 <body class="page-about">
 <a class="skip" href="#main">Skip to content</a>
@@ -38,37 +40,53 @@
 </div>
 <div class="cursor" aria-hidden="true"><i></i><b></b></div>
 <main id="main">
-<section class="phead">
-  <div class="wrap">
-    <p class="label" data-reveal>About us</p>
-    <h1 class="display" data-reveal style="--i:1">One discipline since 1996.</h1>
-    <p class="lead" data-reveal style="--i:2">Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.</p>
-  </div>
-</section><section class="sec about-intro">
-  <div class="wrap about-grid">
-    <figure class="about-photo" data-reveal="clip"><div class="works-img" data-parallax="5"><img src="assets/kaysons-works.webp" srcset="assets/kaysons-works-800.webp 800w, assets/kaysons-works.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1600" alt="The Kaysons works at Vitthal Udyognagar, seen from the entrance drive" loading="lazy" decoding="async"></div><figcaption>The works at Vitthal Udyognagar</figcaption></figure>
+<div class="stage-wrap" aria-hidden="true"><div class="stage-glow"></div><canvas class="stage" id="stage" data-ver="7.0"></canvas></div>
+<section class="phead about-head">
+  <div class="wrap about-head-grid">
     <div>
-      <p class="label" data-reveal>Company</p>
-      <div class="story" data-stagger>
-        <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
-        <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
-      </div>
+      <p class="label" data-reveal>About us</p>
+      <h1 class="display" data-reveal style="--i:1">One discipline since 1996.</h1>
+      <p class="lead" data-reveal style="--i:2">Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.</p>
+    </div>
+    <figure class="about-photo" data-reveal="clip"><div class="works-img" data-parallax="5"><img src="assets/kaysons-works.webp" srcset="assets/kaysons-works-800.webp 800w, assets/kaysons-works.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1600" alt="The Kaysons works at Vitthal Udyognagar, seen from the entrance drive" fetchpriority="high" decoding="async"></div><figcaption>The works at Vitthal Udyognagar</figcaption></figure>
+  </div>
+</section>
+<section class="facts" aria-label="Kaysons in figures">
+  <div class="wrap">
+    <dl class="facts-row" data-stagger>
+      <div><dt>Established</dt><dd data-count="1996" data-from="1966">1996</dd><p>On 13 February, at Vitthal Udyognagar.</p></div>
+      <div><dt>Years</dt><dd data-count="30" data-years="1996">30</dd><p>Of one discipline: equipment for hazardous areas.</p></div>
+      <div><dt>Ranges</dt><dd data-count="12">12</dd><p>In five product groups, from enclosures to sensor heads.</p></div>
+      <div><dt>Site</dt><dd data-count="1">1</dd><p>For design, foundry, machining, finishing, assembly and test.</p></div>
+    </dl>
+  </div>
+</section>
+<section class="sec about-story">
+  <div class="wrap cols">
+    <p class="label c-label" data-reveal>Company</p>
+    <div class="story c-main" data-stagger>
+      <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
+      <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
     </div>
   </div>
 </section>
-<section class="sec sec-dark">
-  <div class="wrap">
-    <div class="sec-head"><h2 data-reveal>From drawing to final test</h2></div>
-    <div class="draw" data-draw></div>
-    <ol class="steps" data-stagger>
-      <li><h3>Design</h3><p>Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.</p></li>
-      <li><h3>Cast and machine</h3><p>Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.</p></li>
-      <li><h3>Finish</h3><p>Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.</p></li>
-      <li><h3>Test</h3><p>Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.</p></li>
-    </ol>
+<section class="ch ch-process" id="process">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap ch-copy">
+      <p class="label">Process</p>
+      <h2 class="display-2">From drawing to final test.</h2>
+      <ol class="apart-steps proc-steps">
+        <li><div><h3>Design</h3><p>Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.</p></div></li>
+        <li><div><h3>Cast and machine</h3><p>Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.</p></div></li>
+        <li><div><h3>Finish</h3><p>Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.</p></div></li>
+        <li><div><h3>Test</h3><p>Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.</p></div></li>
+      </ol>
+    </div>
+    <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="A Kaysons enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
+    <p class="wrap ch-note">KJC enclosure, drawn live from Kaysons CAD. Internal layout shown for illustration.</p>
   </div>
 </section>
-<section class="sec" id="approvals">
+<section class="sec about-quality" id="approvals">
   <div class="wrap quality">
     <div>
       <h2 data-reveal>Quality and approvals</h2>

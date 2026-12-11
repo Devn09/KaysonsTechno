@@ -13,7 +13,7 @@ import sys
 sys.dont_write_bytecode = True
 from catalogue import GROUPS, RANGES  # noqa: E402
 
-VER = "6.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
+VER = "7.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
 SITE = "https://www.kaysonstechno.com/"
 MAPS = "https://maps.app.goo.gl/dc6hkpB1cHCBP7jx9?g_st=ic"
 MAP_EMBED = "https://www.google.com/maps?q=Kaysons%20Techno%20Equipments%20Pvt.%20Ltd.%2C%201802%2F7%2C%20Phase%20IV%2C%20GIDC%20Estate%2C%20Vitthal%20Udyognagar%2C%20Gujarat%20388121&output=embed"
@@ -178,46 +178,25 @@ def home():
     sectors = ["Oil and gas", "Refineries", "Petrochemicals", "Chemicals", "Pharmaceuticals", "Mining", "Power", "Process industries"]
     track = "".join(f"<span>{e(s)}</span><i></i>" for s in sectors)
     track_dup = "".join(f'<span aria-hidden="true">{e(s)}</span><i aria-hidden="true"></i>' for s in sectors)
+    approvals = "".join(f"<li>{n}</li>" for n in ["IECEx", "ATEX", "JPEx", "PESO", "DGMS", "EIL"])
     main = f'''<div class="stage-wrap" aria-hidden="true"><div class="stage-glow"></div><canvas class="stage" id="stage" data-ver="{VER}"></canvas></div>
 <section class="ch ch-hero" id="top">
   <div class="ch-pin" data-cursor="Drag">
     <div class="wrap hero-copy">
       <h1 class="display"><span class="ln"><span>Engineered for</span></span> <span class="ln"><span>hazardous areas.</span></span></h1>
-      <p class="hero-sub" data-reveal style="--i:4">Flameproof and increased-safety enclosures, cable glands and control equipment, designed and made by Kaysons in Gujarat since 1996.</p>
+      <p class="hero-sub" data-reveal style="--i:4">Kaysons designs and makes flameproof and increased-safety electrical equipment at its own works in Gujarat, and has done since 1996.</p>
       <div class="btn-row" data-reveal style="--i:5"><a class="btn btn-light" href="products.html">Explore products {ARROW}</a><a class="btn btn-ghost" href="about.html">About Kaysons</a></div>
+      <dl class="hero-facts" data-reveal style="--i:6">
+        <div><dt>Established</dt><dd>1996</dd></div>
+        <div><dt>Works</dt><dd>Vitthal Udyognagar, Gujarat</dd></div>
+        <div><dt>Range</dt><dd>Twelve ranges in five groups</dd></div>
+      </dl>
     </div>
     <figure class="still still-hero"><img src="assets/hero/kjc-outside.webp" srcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" sizes="(min-width: 900px) 46vw, 90vw" width="1500" height="1875" alt="Kaysons KJC flameproof enclosure with indicator lamps, push buttons, a selector switch and an emergency stop fitted in the cover" fetchpriority="high" decoding="async"></figure>
     <div class="wrap hero-hud">
-      <p class="hud-hint"><i aria-hidden="true"></i><span data-hint data-fine="Drag to turn it. Scroll to look inside." data-touch="Swipe to turn it. Scroll to look inside.">Scroll to look inside.</span></p>
+      <p class="hud-hint"><i aria-hidden="true"></i><span data-hint data-fine="Drag to turn it. Move over it to look inside." data-touch="Swipe to turn it.">A Kaysons KJC enclosure.</span></p>
       <p class="hud-cap">KJC enclosure, drawn live from Kaysons CAD.</p>
     </div>
-  </div>
-</section>
-<section class="ch ch-xray">
-  <div class="ch-pin" data-cursor="Drag">
-    <div class="wrap ch-copy">
-      <p class="label">Inside</p>
-      <h2 class="display-2">See straight through it.</h2>
-      <p class="ch-text">Operators on the cover, switchgear on the mounting plate, terminals and cable entries below.</p>
-    </div>
-    <figure class="still"><img src="assets/hero/kjc-inside-900.webp" width="900" height="1125" alt="The same enclosure seen through, with the devices and terminals inside" loading="lazy" decoding="async"></figure>
-    {tags("xray", [("devices", "Devices on DIN rail"), ("blocks", "Contact blocks"), ("terminals", "Terminals"), ("entries", "Cable entries")])}
-    <p class="wrap ch-note">Internal layout shown for illustration.</p>
-  </div>
-</section>
-<section class="ch ch-apart">
-  <div class="ch-pin" data-cursor="Drag">
-    <div class="wrap ch-copy">
-      <p class="label">Construction</p>
-      <h2 class="display-2">Then take it apart.</h2>
-      <ol class="apart-steps">
-        <li>Fourteen fasteners release the cover.</li>
-        <li>The cover lifts away with its operators.</li>
-        <li>The mounting plate slides out with the equipment on it.</li>
-      </ol>
-    </div>
-    <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="The enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
-    {tags("apart", [("bolts", "Cover fasteners"), ("cover", "Cover and operators"), ("plate", "Mounting plate"), ("body", "Body")])}
   </div>
 </section>
 <section class="statement" id="statement">
@@ -231,11 +210,35 @@ def home():
 <section class="ch ch-range" id="groups" aria-label="Product groups">
   <div class="ch-pin" data-cursor="Drag">
     <div class="wrap range-in">
-      <p class="label">Five product groups</p>
+      <p class="label">What Kaysons makes</p>
       <ol class="range-list">{rows}</ol>
-      <p class="range-note" data-note data-cad="Drawn from Kaysons CAD." data-ill="Illustrative model.">Twelve ranges in five groups.</p>
+      <p class="range-foot"><a class="link" href="products.html">All products {ARROW}</a><span class="range-note" data-note data-cad="Drawn from Kaysons CAD." data-ill="Illustrative model.">Twelve ranges in five groups.</span></p>
     </div>
   </div>
+</section>
+<section class="ch ch-apart" id="made">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap ch-copy">
+      <p class="label">How it is made</p>
+      <h2 class="display-2">Made under one roof.</h2>
+      <p class="ch-text">Take one apart. The castings are poured, machined and coated at the Kaysons works, then fitted and tested there before release.</p>
+      <p class="ch-link"><a class="link" href="about.html#process">From drawing to final test {ARROW}</a></p>
+    </div>
+    <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="A Kaysons enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
+    {tags("apart", [("bolts", "Cover fasteners"), ("cover", "Cover and operators"), ("plate", "Mounting plate"), ("body", "Body")])}
+    <p class="wrap ch-note">Internal layout shown for illustration.</p>
+  </div>
+</section>
+<section class="approve" id="approved" aria-label="Approvals">
+  <div class="wrap">
+    <p class="label" data-reveal>Approvals</p>
+    <ul class="approve-list" data-stagger>{approvals}</ul>
+    <p class="approve-note" data-reveal><span>Approvals depend on the model and its configuration.</span> <a class="link" href="about.html#approvals">Quality and approvals {ARROW}</a></p>
+  </div>
+</section>
+<section class="mq-wrap" aria-label="Industries served">
+  <div class="wrap"><p class="label" data-reveal>Industries served</p></div>
+  <div class="mq" data-marquee><div class="mq-track">{track}{track_dup}</div></div>
 </section>
 <section class="works" id="works">
   <div class="wrap works-grid">
@@ -251,10 +254,6 @@ def home():
       <div class="btn-row"><a class="btn btn-light" href="about.html">About Kaysons {ARROW}</a><a class="btn btn-ghost" href="{MAPS}" target="_blank" rel="noopener noreferrer">Open in Google Maps {UPRIGHT}</a></div>
     </div>
   </div>
-</section>
-<section class="mq-wrap" aria-label="Industries served">
-  <div class="wrap"><p class="label" data-reveal>Industries served</p></div>
-  <div class="mq" data-marquee><div class="mq-track">{track}{track_dup}</div></div>
 </section>'''
     return page("index.html", "Kaysons Techno Equipments | Electrical equipment for hazardous areas",
                 "Flameproof and increased-safety enclosures, cable glands, entry accessories, plugs and sockets and sensor heads for hazardous areas, from Kaysons Techno Equipments Pvt. Ltd., Gujarat.",
@@ -332,33 +331,54 @@ def about():
     # a mark without an image file is set in type until its artwork is supplied (assets/approvals/)
     marks = [("iecex.png", "IECEx"), ("atex.webp", "ATEX"), (None, "JPEx"), ("peso.jpg", "PESO"), ("dgms.png", "DGMS"), ("eil.png", "EIL")]
     marks_html = "".join((f'<li><img src="assets/approvals/{f}" alt="" loading="lazy">{n}</li>' if f else f'<li><span class="mark-word" aria-hidden="true">{n}</span>{n}</li>') for f, n in marks)
-    main = phead("About us", "One discipline since 1996.",
-                 "Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.", cls="display")
-    main += f'''<section class="sec about-intro">
-  <div class="wrap about-grid">
-    <figure class="about-photo" data-reveal="clip"><div class="works-img" data-parallax="5">{WORKS_IMG}</div><figcaption>The works at Vitthal Udyognagar</figcaption></figure>
+    years = 30
+    main = f'''<div class="stage-wrap" aria-hidden="true"><div class="stage-glow"></div><canvas class="stage" id="stage" data-ver="{VER}"></canvas></div>
+<section class="phead about-head">
+  <div class="wrap about-head-grid">
     <div>
-      <p class="label" data-reveal>Company</p>
-      <div class="story" data-stagger>
-        <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
-        <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
-      </div>
+      <p class="label" data-reveal>About us</p>
+      <h1 class="display" data-reveal style="--i:1">One discipline since 1996.</h1>
+      <p class="lead" data-reveal style="--i:2">Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.</p>
+    </div>
+    <figure class="about-photo" data-reveal="clip"><div class="works-img" data-parallax="5">{WORKS_IMG.replace('loading="lazy"', 'fetchpriority="high"')}</div><figcaption>The works at Vitthal Udyognagar</figcaption></figure>
+  </div>
+</section>
+<section class="facts" aria-label="Kaysons in figures">
+  <div class="wrap">
+    <dl class="facts-row" data-stagger>
+      <div><dt>Established</dt><dd data-count="1996" data-from="1966">1996</dd><p>On 13 February, at Vitthal Udyognagar.</p></div>
+      <div><dt>Years</dt><dd data-count="{years}" data-years="1996">{years}</dd><p>Of one discipline: equipment for hazardous areas.</p></div>
+      <div><dt>Ranges</dt><dd data-count="{len(RANGES)}">{len(RANGES)}</dd><p>In five product groups, from enclosures to sensor heads.</p></div>
+      <div><dt>Site</dt><dd data-count="1">1</dd><p>For design, foundry, machining, finishing, assembly and test.</p></div>
+    </dl>
+  </div>
+</section>
+<section class="sec about-story">
+  <div class="wrap cols">
+    <p class="label c-label" data-reveal>Company</p>
+    <div class="story c-main" data-stagger>
+      <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
+      <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
     </div>
   </div>
 </section>
-<section class="sec sec-dark">
-  <div class="wrap">
-    <div class="sec-head"><h2 data-reveal>From drawing to final test</h2></div>
-    <div class="draw" data-draw></div>
-    <ol class="steps" data-stagger>
-      <li><h3>Design</h3><p>Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.</p></li>
-      <li><h3>Cast and machine</h3><p>Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.</p></li>
-      <li><h3>Finish</h3><p>Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.</p></li>
-      <li><h3>Test</h3><p>Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.</p></li>
-    </ol>
+<section class="ch ch-process" id="process">
+  <div class="ch-pin" data-cursor="Drag">
+    <div class="wrap ch-copy">
+      <p class="label">Process</p>
+      <h2 class="display-2">From drawing to final test.</h2>
+      <ol class="apart-steps proc-steps">
+        <li><div><h3>Design</h3><p>Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.</p></div></li>
+        <li><div><h3>Cast and machine</h3><p>Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.</p></div></li>
+        <li><div><h3>Finish</h3><p>Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.</p></div></li>
+        <li><div><h3>Test</h3><p>Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.</p></div></li>
+      </ol>
+    </div>
+    <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="A Kaysons enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
+    <p class="wrap ch-note">KJC enclosure, drawn live from Kaysons CAD. Internal layout shown for illustration.</p>
   </div>
 </section>
-<section class="sec" id="approvals">
+<section class="sec about-quality" id="approvals">
   <div class="wrap quality">
     <div>
       <h2 data-reveal>Quality and approvals</h2>
@@ -373,7 +393,8 @@ def about():
 </section>'''
     return page("about.html", "About us | Kaysons Techno Equipments",
                 "Kaysons Techno Equipments Private Limited, established 1996 at Vitthal Udyognagar, Gujarat: the company, how its equipment is made, quality and approvals.",
-                "about", main, cta=("Visit the works in Vitthal Udyognagar.", "Find the works", "contact.html#works"))
+                "about", main, cta=("Visit the works in Vitthal Udyognagar.", "Find the works", "contact.html#works"),
+                scripts=f'<script src="stage.js?v={VER}" defer></script>\n<script src="about.js?v={VER}" defer></script>\n')
 
 
 def field(fid, name, label, kind="text", required=False, autocomplete="", maxlength=160, extra=""):
