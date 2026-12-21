@@ -1,112 +1,69 @@
 /* Kaysons — About page. Needs kaysons.js and stage.js.
-   The figures count up once, and the process section turns the live enclosure through its four steps:
-   seen through as a drawing, taken apart as castings, turned as a finished unit, squared up for test.
-   Without WebGL 2, or with reduced motion, the steps read as a plain list beside a still picture. */
+   Nothing on this page follows the scroll. The process section is worked by clicking: each of the four
+   stages shows the enclosure differently (seen through, taken apart, finished, squared up for test).
+   Without WebGL 2, or with reduced motion, each stage shows a still picture instead. */
 (() => {
   "use strict";
   const K = window.KAYSONS;
   if (!K) return;
-  const { $, $$, clamp, lerp, reduce, onFrame, safe } = K;
-  const root = document.documentElement;
-  const smooth = (a, b, x) => { const t = clamp((x - a) / (b - a), 0, 1); return t * t * (3 - 2 * t); };
-  const progressOf = (el, vh) => { const r = el.getBoundingClientRect(), span = r.height - vh; return span > 1 ? clamp(-r.top / span, 0, 1) : 0; };
+  const { $, $$, clamp, reduce, safe } = K;
 
-  safe("figures", () => {
-    const now = new Date();
-    $$("[data-years]").forEach((el) => {
-      const from = parseInt(el.dataset.years, 10);
-      const y = now.getFullYear() - from - (now.getMonth() < 1 || (now.getMonth() === 1 && now.getDate() < 13) ? 1 : 0);
-      if (y > 0) { el.dataset.count = y; el.textContent = y; }
-    });
-    if (reduce || !("IntersectionObserver" in window)) return;
-    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
-      if (!en.isIntersecting) return;
-      io.unobserve(en.target);
-      const el = en.target, to = parseInt(el.dataset.count, 10), from = parseInt(el.dataset.from || "0", 10), t0 = performance.now();
-      const tick = (t) => {
-        const k = clamp((t - t0) / 1300, 0, 1), e = 1 - Math.pow(1 - k, 3);
-        el.textContent = Math.round(from + (to - from) * e);
-        if (k < 1) requestAnimationFrame(tick);
-      };
-      requestAnimationFrame(tick);
-    }), { threshold: 0.6 });
-    $$("[data-count]").forEach((el) => io.observe(el));
+  safe("years", () => {
+    const el = $("[data-years]");
+    const years = el ? new Date().getFullYear() - Number(el.dataset.years) : 0;
+    if (years > 0) el.textContent = years;
   });
 
-  safe("stage", () => {
-    const canvas = $("#stage"), S = window.KStage, ch = $(".ch-process");
-    if (!canvas || !S || !ch || reduce || !S.supported()) return;
-    const stage = S.create(canvas, { ver: canvas.dataset.ver });
-    if (!stage) return;
-    root.classList.add("stage-on");
-    window.KAYSONS_STAGE = stage;
-    const wrap = $(".stage-wrap"), steps = $$(".proc-steps li"), T = stage.target;
-    let wide = true, R = [0.5, 0.14, 0.975, 0.92], vis = -1, shown = -2, ready = false;
-    const layout = () => {
-      const vh = window.innerHeight;
-      wide = window.innerWidth >= 900;
-      if (wide) { R = [0.5, 0.14, 0.975, 0.92]; return; }
-      const h = $(".ch-process h2");
-      R = [0.08, clamp(h ? (h.offsetTop + h.offsetHeight) / vh + 0.02 : 0.3, 0.2, 0.5), 0.92, 0.7];
+  safe("process", () => {
+    const wrap = $("[data-process]");
+    if (!wrap) return;
+    const items = $$(".proc-item", wrap), buttons = items.map((li) => $(".proc-btn", li));
+    const box = $('[data-viewer="process"]', wrap), still = $("[data-proc-still]", wrap);
+    const nav = $("[data-proc-nav]", wrap), prev = $("[data-proc-prev]", wrap), next = $("[data-proc-next]", wrap), count = $("[data-proc-count]", wrap);
+    const S = window.KStage;
+    const v = S && !reduce && S.supported() && box ? S.viewer(box, { ver: box.dataset.ver, rect: [0.08, 0.14, 0.92, 0.89] }) : null;
+    const pose = (key) => {
+      const wide = box && box.clientWidth > box.clientHeight * 1.05;
+      if (key === "design") return { yaw: -28, pitch: -8, explode: 0, xray: 1 };
+      if (key === "cast") return wide ? { yaw: -56, pitch: -13, explode: 1, xray: 0 } : { yaw: -34, pitch: -57, explode: 1, xray: 0 };
+      if (key === "finish") return { yaw: 38, pitch: -6, explode: 0, xray: 0 };
+      return { yaw: -8, pitch: -4, explode: 0, xray: 0 };
     };
-    layout();
-    window.addEventListener("resize", layout);
-    if (document.fonts && document.fonts.ready) document.fonts.ready.then(layout);
-
-    const compute = ({ vh }) => {
-      const r = ch.getBoundingClientRect(), p = progressOf(ch, vh);
-      const show = (1 - smooth(0.3, 0.85, r.top / vh)) * smooth(0.3, 0.75, r.bottom / vh);
-      let i = Math.min(3, Math.floor(p * 4)), q = p * 4 - i;
-      if (r.top > 0) { i = 0; q = 0; }
-      let yaw, pitch, explode = 0, xray = 0, sway = 0.5;
-      if (i === 0) { xray = 1 - smooth(0.84, 1, q); yaw = lerp(-32, -14, q); pitch = -7; }                       /* design: the drawing */
-      else if (i === 1) { explode = smooth(0.02, 0.5, q) * 0.7 * (1 - smooth(0.88, 1, q)); yaw = wide ? -54 : -34; pitch = wide ? -12 : -57; sway = 0.2; }   /* cast and machine: the castings apart */
-      else if (i === 2) { yaw = lerp(8, 62, q); pitch = -9; sway = 0.2; }                                         /* finish: turned to show the coating */
-      else { yaw = lerp(-14, -4, smooth(0, 0.6, q)); pitch = -3; }                                              /* test: squared up, closed */
-      T.object = "kjc"; T.yaw = yaw; T.pitch = pitch; T.explode = explode; T.xray = xray; T.sway = sway;
-      for (let k = 0; k < 4; k++) T.rect[k] = R[k];
-      if (Math.abs(show - vis) > 0.002) { vis = show; wrap.style.setProperty("--stage", vis.toFixed(3)); }
-      stage.active = ready && vis > 0.01;
-      const co = Math.round((1 - smooth(0.03, 0.24, r.top / vh)) * smooth(0.6, 0.9, r.bottom / vh) * 100) / 100;
-      if (ch._co !== co) { ch._co = co; ch.style.setProperty("--co", co); }
-      const on = r.top < vh * 0.5 ? i : -1;
-      if (on !== shown) { shown = on; steps.forEach((li, k) => li.classList.toggle("is-on", k === on)); }
+    let index = 0;
+    const select = (i) => {
+      index = clamp(i, 0, items.length - 1);
+      const li = items[index];
+      items.forEach((el, k) => { el.classList.toggle("is-on", k === index); buttons[k].setAttribute("aria-expanded", String(k === index)); });
+      if (still && !(v && v.live) && still.getAttribute("src") !== li.dataset.still) { still.src = li.dataset.still; still.alt = li.dataset.alt || ""; }
+      if (v) Object.assign(v.stage.target, pose(li.dataset.step));
+      if (count) count.textContent = "Stage " + (index + 1) + " of " + items.length;
+      if (prev) prev.disabled = index === 0;
+      if (next) next.textContent = index === items.length - 1 ? "Start again" : "Next stage";
     };
-    onFrame(compute, true);
-    stage.onframe = (st) => { const b = st.box; if (b) { wrap.style.setProperty("--gx", b.cx.toFixed(0) + "px"); wrap.style.setProperty("--gy", b.cy.toFixed(0) + "px"); } };
-
-    const free = (el) => !(el && el.closest && el.closest("a, button, input, select, textarea, h1, h2, h3, p, ol, .hdr, .menu"));
-    let held = null;
-    window.addEventListener("pointerdown", (ev) => {
-      if (!ready || vis < 0.5 || ev.button > 0 || !free(ev.target) || !ev.target.closest(".ch")) return;
-      held = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== "mouse" };
-      stage.drag.held = true; stage.drag.vyaw = 0;
-      if (!held.touch) root.classList.add("grabbing");
+    buttons.forEach((b, k) => {
+      b.addEventListener("click", () => select(k));
+      b.addEventListener("keydown", (ev) => {
+        const d = ev.key === "ArrowDown" ? 1 : ev.key === "ArrowUp" ? -1 : 0;
+        if (!d) return;
+        ev.preventDefault();
+        select(index + d); buttons[index].focus();
+      });
     });
-    window.addEventListener("pointermove", (ev) => {
-      if (!held || ev.pointerId !== held.id) return;
-      const dx = ev.clientX - held.x, dy = ev.clientY - held.y;
-      held.x = ev.clientX; held.y = ev.clientY;
-      stage.grab(dx * 0.32, held.touch ? 0 : dy * 0.16);
-    }, { passive: true });
-    const release = (ev) => { if (held && (!ev || ev.pointerId === held.id)) { held = null; stage.drag.held = false; stage.drag.idle = 0; root.classList.remove("grabbing"); } };
-    window.addEventListener("pointerup", release); window.addEventListener("pointercancel", release); window.addEventListener("blur", () => release());
-
-    let slowFor = 0, quality = 1;
-    onFrame((st) => {
-      if (!st.slow || !stage.active) { slowFor = 0; return; }
-      slowFor += st.dt;
-      if (slowFor > 1.4 && quality > 0.5) { quality = Math.max(0.5, quality - 0.2); stage.quality = quality; slowFor = 0; }
-    }, true);
-    stage.onlost = () => { root.classList.remove("stage-on", "stage-ready"); stage.active = false; };
-    window.KAYSONS_HOME_STEP = (ms, snap) => { compute({ vh: window.innerHeight }); if (snap) stage.jump(); stage.render(ms); };
-
-    stage.show("kjc").then(() => {
-      ready = true;
-      compute({ vh: window.innerHeight });
-      stage.render(performance.now());
-      root.classList.add("stage-ready");
-      stage.start();
-    }).catch(() => { root.classList.remove("stage-on"); });
+    if (prev) prev.addEventListener("click", () => select(index - 1));
+    if (next) next.addEventListener("click", () => select(index === items.length - 1 ? 0 : index + 1));
+    if (nav) nav.hidden = false;
+    window.addEventListener("resize", () => select(index));
+    select(0);
+    if (v) {
+      v.stage.speed = 4;
+      v.onlost = () => select(index);
+      v.show("kjc").catch(() => {});
+    }
+    window.KAYSONS_ABOUT_SELECT = select;
   });
+
+  /* for the test run: stop the clock and step it by hand */
+  window.KAYSONS_HOME_STEP = (ms, snap) => {
+    (window.KAYSONS_VIEWERS || []).forEach((v) => { if (snap) v.stage.jump(); v.stage.active = true; v.stage.render(ms); });
+  };
 })();

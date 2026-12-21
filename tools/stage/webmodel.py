@@ -450,55 +450,60 @@ def plug():
     return [socket, pl], {"socket": [46.0, 20.0, -30.0, 0], "plug": [float(v) for v in np.round(base + a * 110 + sx * 33, 1)] + [1]}
 
 
+def cluster(P, N, T, cell):
+    """merge the vertices that share a small cube; keeps hard edges by keeping one normal per direction in each cube"""
+    cid = np.floor(P / cell).astype(np.int64)
+    _, cinv = np.unique(cid, axis=0, return_inverse=True); cinv = cinv.reshape(-1)
+    cnt = np.bincount(cinv).astype(float)
+    C = np.column_stack([np.bincount(cinv, P[:, k]) / cnt for k in range(3)])
+    nb = np.round(N * 2.2).astype(np.int64)                    # normals within roughly 25 degrees share a bucket
+    key = np.column_stack([cinv, nb])
+    _, first, kinv = np.unique(key, axis=0, return_index=True, return_inverse=True); kinv = kinv.reshape(-1)
+    kc = np.bincount(kinv).astype(float)
+    NN = np.column_stack([np.bincount(kinv, N[:, k]) / kc for k in range(3)])
+    NN /= np.maximum(np.linalg.norm(NN, axis=1, keepdims=True), 1e-12)
+    PP = C[cinv[first]]
+    tc = cinv[T]
+    ok = (tc[:, 0] != tc[:, 1]) & (tc[:, 1] != tc[:, 2]) & (tc[:, 0] != tc[:, 2])
+    return PP, NN, kinv[T][ok]
+
+
 def head():
-    Y = (0, 1, 0)
+    """the Type B sensor head, from the STEP file tessellated into models/typeb_cache.npz.
+    The stem is upright (STEP Z); the cover joint is inclined 22 degrees, so the cover unscrews along its own axis."""
+    z = np.load(os.environ.get("KAYSONS_HEAD", os.path.join(os.path.dirname(os.path.abspath(__file__)), "typeb_cache.npz")))   # made once from Type B.step, see CONTENT_GUIDE.md
+    turn = lambda a: np.column_stack([a[:, 0], a[:, 2], -a[:, 1]])
+    parts = {str(n): (turn(z[f"{i}_P"]), turn(z[f"{i}_N"]), z[f"{i}_T"]) for i, n in enumerate(z["names"])}
+    names = sorted(parts, key=lambda n: -len(parts[n][2]))            # body, cover, seal ring: by size
+    # the cover's axis: the direction of its flat faces; the centre: the middle of its outline seen along that axis
+    P, _, T = parts[names[1]]
+    fn = np.cross(P[T[:, 1]] - P[T[:, 0]], P[T[:, 2]] - P[T[:, 0]]); ar = np.linalg.norm(fn, axis=1); fn = fn / np.maximum(ar[:, None], 1e-12)
+    w, v = np.linalg.eigh((fn * ar[:, None]).T @ fn)
+    ax = v[:, 2] * np.sign(v[1, 2])
+    m = np.abs(fn @ ax) > 0.995
+    ax = (fn[m] * np.sign(fn[m] @ ax)[:, None] * ar[m, None]).sum(0); ax /= np.linalg.norm(ax)
+    e1 = np.cross(ax, [0, 0, 1.0]); e1 /= np.linalg.norm(e1); e2 = np.cross(ax, e1)
+    c0 = (P @ e1).min() / 2 * e1 + (P @ e1).max() / 2 * e1 + (P @ e2).min() / 2 * e2 + (P @ e2).max() / 2 * e2
+    top = float(((P - c0) @ ax).max())
+    print("head: cover axis", np.round(ax, 4), "tilt", round(float(np.degrees(np.arccos(ax[1]))), 2), "deg, centre", np.round(c0, 2), "top", round(top, 1))
+    axis, piv = tuple(float(q) for q in ax), tuple(float(q) for q in c0)
     body = Group("body")
-    block = Group("terminal block", dir=Y, travel=20, t0=0.35, t1=1.0)
-    lid = Group("cover", dir=Y, travel=78, t0=0.0, t1=0.85, spin=1.5 * 2 * np.pi, pivot=(0, 0, 0))
-    m = body.mesh
-    revolve(m, "paint", (0, -30, 0), Y, [(0, 0), (26, 0), (38, 8), (43, 22), (43, 44), (46, 44)] + thread(46, 44.4, 52, 1.8, 0.8) + [(46, 52), (40.5, 52), (40.5, 12)], n=64)
-    revolve(m, "paint", (0, -30, 0), Y, [(40.5, 12), (0, 12)], n=48)
-    revolve(m, "paint", (0, -30, 0), (0, -1, 0), [(0, 0), (19, 0), (19, 7), (0, 7)], sides=6)
-    revolve(m, "bolt", (0, -37, 0), (0, -1, 0), [(13.2, 0)] + thread(13.2, 0.3, 20) + [(13.2, 20), (0, 20)], n=40)
-    for sgn in (1,):
-        revolve(m, "paint", (38 * sgn, -6, 0), (sgn, 0, 0), [(0, 0), (17, 0), (17, 20), (11, 20), (11, 6)], n=40)
-        revolve(m, "block", (38 * sgn, -6, 0), (sgn, 0, 0), [(11, 6), (0, 6)], n=24)
-    revolve(m, "bolt", (0, -16, 43), Z, [(0, 0), (4.2, 0), (4.2, 3.2), (0, 3.2)], sides=6)       # earth screw
-    b = block.mesh
-    revolve(b, "ivory", (0, -18, 0), Y, [(0, 0), (30, 0), (30, 13), (0, 13)], n=48)
-    for k in range(4):
-        ang = np.pi / 4 + k * np.pi / 2
-        c = (16 * np.cos(ang), -5, 16 * np.sin(ang))
-        revolve(b, "brass", c, Y, [(0, 0), (4.4, 0), (4.4, 2.4), (0, 2.4)], n=14)
-        box(b, "brass", (c[0] - 5.5, -5.0, c[2] - 5.5), (c[0] + 5.5, -4.2, c[2] + 5.5))
-    for sx in (-24, 24):
-        revolve(b, "bolt", (sx, -5, 0), Y, [(0, 0), (3.4, 0), (3.4, 2.6), (0, 2.6)], n=12)
-    m = lid.mesh
-    revolve(m, "paint", (0, 12, 0), Y, [(47.5, 0), (50, 0), (50, 13), (47.5, 16)], sides=28)
-    revolve(m, "paint", (0, 12, 0), Y, [(47.5, 16)] + [(r, 16 + h) for r, h in dome(47.5, 9, 10)], n=64)
-    revolve(m, "paint", (0, 12, 0), Y, [(0, 14), (46.2, 14), (46.2, 0), (47.5, 0)], n=48)
-    return [body, block, lid], {"cover": [36.0, 30.0, 30.0, 2], "block": [22.0, -4.0, 20.0, 1], "body": [43.0, -10.0, 10.0, 0]}
-
-
-def family():
-    """the KJC sizes side by side, for a still picture; bodies, covers and bolts only"""
-    g = Group("family")
-    back, front = "ABCD", "EFGH"
-    def row(keys, z, gap):
-        items = []
-        for k in keys:
-            parts = load_step(os.path.join(os.environ.get("KAYSONS_STEP", os.path.dirname(os.path.abspath(sys.argv[1]))), f"KJC {k}.step"))
-            lo = np.min([p[1].min(0) for p in parts], 0); hi = np.max([p[1].max(0) for p in parts], 0)
-            items.append((parts, lo, hi))
-        total = sum(hi[0] - lo[0] for _, lo, hi in items) + gap * (len(items) - 1)
-        x = -total / 2
-        for parts, lo, hi in items:
-            off = np.array([x - lo[0], -lo[1], z - hi[2]])
-            for name, P, N, T in parts:
-                g.mesh.add(P + off, N, T, "bolt" if name.startswith("Body1") or "olt" in name else ("zinc" if "plate" in name.lower() and "Mounting" not in name else "paint"))
-            x += hi[0] - lo[0] + gap
-    row(back + front, 0.0, 110.0)
-    return [g], {}
+    lid = Group("cover", dir=axis, travel=60, t0=0.0, t1=0.85, spin=1.25 * 2 * np.pi, pivot=piv)
+    ring = Group("seal ring", dir=axis, travel=21, t0=0.3, t1=1.0, pivot=piv)
+    body.mesh.add(*parts[names[0]], "paint"); lid.mesh.add(*parts[names[1]], "paint")
+    # four thread flanks in the two cable entries cannot be meshed (see tess.DROPPED): a plain bore at the thread's outer radius closes the holes behind the flanks that can
+    for i in range(int(z["ndrop"]) if "ndrop" in z else 0):
+        d = turn(z[f"drop_{i}"])
+        cy, cz = (d[:, 1].min() + d[:, 1].max()) / 2, (d[:, 2].min() + d[:, 2].max()) / 2
+        r = float(np.hypot(d[:, 1] - cy, d[:, 2] - cz).max()) + 0.02
+        x0, x1 = float(d[:, 0].min()), float(d[:, 0].max())
+        if i % 2 == 0:
+            revolve(body.mesh, "paint", (x0, cy, cz), (1, 0, 0), [(r, x1 - x0), (r, 0)], n=40)
+    groups = [body, lid]
+    if len(names) > 2:
+        ring.mesh.add(*parts[names[2]], "black"); groups.append(ring)
+    a_cov = c0 + ax * (top - 6) + e2 * 0 + np.array([0.0, 0.0, 44.0])
+    return groups, {"cover": [round(float(a_cov[0]), 1), round(float(a_cov[1]), 1), round(float(a_cov[2]), 1), 1], "body": [16.0, -34.0, 22.0, 0]}
 
 
 if __name__ == "__main__":
@@ -511,4 +516,4 @@ if __name__ == "__main__":
         g, a = family(); export("family", g, a, os.path.join(out, "family.k3d"), L=40.0, ao_dist=160.0, ao_samples=96, extra={"source": "STEP"})
     for nm, fn, L, D in (("gland", gland, 6.0, 26.0), ("operators", operators, 9.0, 40.0), ("plug", plug, 9.0, 45.0), ("head", head, 8.0, 40.0)):
         if nm in only:
-            g, a = fn(); export(nm, g, a, os.path.join(out, nm + ".k3d"), L=L, ao_dist=D, extra={"source": "illustration"})
+            g, a = fn(); export(nm, g, a, os.path.join(out, nm + ".k3d"), L=L, ao_dist=D, extra={"source": "STEP" if nm == "head" else "illustration"})

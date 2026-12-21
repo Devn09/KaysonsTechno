@@ -1,4 +1,4 @@
-/* Kaysons Techno Equipments Pvt. Ltd. — live stage, version 6.
+/* Kaysons Techno Equipments Pvt. Ltd. — live stage, version 8.
    Draws the product models in assets/models with WebGL 2. No libraries.
    The page sets stage.target; the stage eases towards it and fits the model inside target.rect. */
 (function () {
@@ -223,7 +223,7 @@ void main() {
       }
       const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
       /* fit inside the rectangle, using the planned view so that swaying and dragging do not change the size */
-      const iw = window.innerWidth, ih = window.innerHeight, r = S.rect;
+      const iw = opts.local ? cw : window.innerWidth, ih = opts.local ? ch : window.innerHeight, r = S.rect;   /* local: the rectangle is a fraction of the canvas, not of the window */
       const ncx = ((r[0] + r[2]) / 2 * iw) / cw * 2 - 1, ncy = 1 - ((r[1] + r[3]) / 2 * ih) / ch * 2;
       const hw = Math.max(0.02, (r[2] - r[0]) * iw / cw), hh = Math.max(0.02, (r[3] - r[1]) * ih / ch);
       const tanY = Math.tan(11 * DEG), tanX = tanY * cw / ch;
@@ -302,7 +302,8 @@ void main() {
       }
     }
 
-    function render(now) {
+    let drawn = null, drawnAt = 0;
+    function render(now, lazy) {
       if (lost) return;
       const t = now / 1000;
       let dt = first ? 1 : clamp(t - last, 0, 0.05); last = t;
@@ -329,6 +330,11 @@ void main() {
         if (morph >= 1) { morph = 1; nxt = null; }
       }
       stage.current = cur;
+      /* nothing moved since the last picture: keep it (and redraw twice a second in case the browser dropped it) */
+      const sig = [S.yaw + drag.yaw, S.pitch + drag.pitch, S.explode, S.xray, S.zoom, S.sway > 0.001 ? t : 0, S.rect[0], S.rect[1], S.rect[2], S.rect[3],
+        lens.x * (lens.r > 0.5 ? 1 : 0), lens.y * (lens.r > 0.5 ? 1 : 0), lens.r, morph, canvas.clientWidth, canvas.clientHeight, stage.quality, cur ? 1 : 0];
+      if (lazy && drawn && now - drawnAt < 500 && cur === drawn.cur && sig.every((x, i) => Math.abs(x - drawn.sig[i]) < 0.002)) { if (stage.onframe) stage.onframe(stage); return; }
+      drawn = { sig, cur }; drawnAt = now;
       const px = resize();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
@@ -344,7 +350,7 @@ void main() {
       if (stage.onframe) stage.onframe(stage);
     }
 
-    function loop(now) { raf = requestAnimationFrame(loop); if (stage.active && auto && !document.hidden) render(now); }
+    function loop(now) { raf = requestAnimationFrame(loop); if (stage.active && auto && !document.hidden) render(now, true); }
     stage.render = render;
     stage.start = function () { if (!raf) raf = requestAnimationFrame(loop); };
     stage.manual = function () { auto = false; };          /* for tests: the caller steps the clock with stage.render(ms) */
@@ -355,5 +361,74 @@ void main() {
     return stage;
   }
 
-  window.KStage = { create, supported: function () { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (err) { return false; } } };
+  /* A viewer: a dark box in the page with its own canvas. The model is fitted inside the box, dragging turns it,
+     and it is drawn only while the box is on screen. Returns null where WebGL 2 is missing. */
+  function viewer(el, opts) {
+    opts = opts || {};
+    if (!el) return null;
+    const canvas = document.createElement("canvas");
+    canvas.className = "stage"; canvas.setAttribute("aria-hidden", "true");
+    const stage = create(canvas, { ver: opts.ver, base: opts.base, local: true, maxPixels: opts.maxPixels || 1.8e6 });
+    if (!stage) return null;
+    el.appendChild(canvas);
+    el.classList.add("has-stage");
+    const T = stage.target, S = stage.state;
+    T.sway = S.sway = 0;
+    const v = { el, canvas, stage, live: false, visible: !("IntersectionObserver" in window), lens: false, onframe: null, onlost: null };
+    v.setRect = (r) => { for (let i = 0; i < 4; i++) T.rect[i] = S.rect[i] = r[i]; };
+    v.setRect(opts.rect || [0.08, 0.13, 0.92, 0.9]);
+    stage.active = false;
+    if ("IntersectionObserver" in window) {
+      new IntersectionObserver((entries) => { for (const e of entries) v.visible = e.isIntersecting; stage.active = v.live && v.visible; }, { rootMargin: "60px" }).observe(el);
+    }
+    const fine = window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+    const free = (t) => !(t && t.closest && t.closest("a, button, input, select, textarea, label"));
+    let held = null;
+    el.addEventListener("pointerdown", (ev) => {
+      if (!v.live || ev.button > 0 || !free(ev.target)) return;
+      held = { id: ev.pointerId, x: ev.clientX, y: ev.clientY, touch: ev.pointerType !== "mouse" };
+      stage.drag.held = true; stage.drag.vyaw = 0;
+      el.classList.add("is-grabbing");
+    });
+    window.addEventListener("pointermove", (ev) => {
+      if (held && ev.pointerId === held.id) {
+        const dx = ev.clientX - held.x, dy = ev.clientY - held.y;
+        held.x = ev.clientX; held.y = ev.clientY;
+        stage.grab(dx * 0.32, held.touch ? 0 : dy * 0.16);
+      }
+      if (fine && ev.pointerType === "mouse" && v.live && v.visible) {
+        const r = canvas.getBoundingClientRect(), x = ev.clientX - r.left, y = ev.clientY - r.top;
+        stage.lens.x = x; stage.lens.y = y;
+        stage.lens.on = v.lens && !held && x > 0 && y > 0 && x < r.width && y < r.height && free(ev.target) ? 1 : 0;
+        stage.lens.size = Math.min(r.width, r.height) * 0.2;
+      }
+    }, { passive: true });
+    const release = (ev) => { if (held && (!ev || ev.pointerId === held.id)) { held = null; stage.drag.held = false; stage.drag.idle = 0; el.classList.remove("is-grabbing"); } };
+    window.addEventListener("pointerup", release); window.addEventListener("pointercancel", release); window.addEventListener("blur", () => release());
+    el.addEventListener("mouseleave", () => { stage.lens.on = 0; });
+    /* a slow graphics chip gets a smaller picture instead of a stuttering one */
+    let lastT = 0, avg = 16.7, slowFor = 0, quality = 1;
+    stage.onframe = (st) => {
+      const now = performance.now(), gap = now - lastT; lastT = now;
+      if (gap > 0 && gap < 250) {
+        avg += (gap - avg) * 0.06;
+        slowFor = avg > 31 ? slowFor + gap : 0;
+        if (slowFor > 1400 && quality > 0.5) { quality = Math.max(0.5, quality - 0.2); stage.quality = quality; slowFor = 0; }
+      }
+      if (v.onframe) v.onframe(st);
+    };
+    stage.onlost = () => { v.live = false; stage.active = false; el.classList.remove("has-stage", "is-live"); if (v.onlost) v.onlost(); };
+    v.show = (name) => stage.show(name).then((m) => {
+      if (!v.live) {
+        v.live = true; stage.active = true; stage.render(performance.now()); stage.active = v.visible; el.classList.add("is-live"); stage.start();
+        const hint = el.querySelector("[data-hint]");
+        if (hint) hint.textContent = (fine ? hint.dataset.fine : hint.dataset.touch) || hint.textContent;
+      }
+      return m;
+    });
+    (window.KAYSONS_VIEWERS = window.KAYSONS_VIEWERS || []).push(v);
+    return v;
+  }
+
+  window.KStage = { create, viewer, supported: function () { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (err) { return false; } } };
 })();

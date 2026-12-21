@@ -1,3 +1,4 @@
+import os, time
 """Tessellate the B-rep solids of a STEP file into triangles with exact surface normals.
 Edges are sampled once and shared by both neighbouring faces, so the mesh is watertight."""
 import numpy as np
@@ -231,7 +232,19 @@ class Tess:
             tv_turn = max(turning(raw(np.full(33, uu), np.linspace(va, vb, 33))[0]) for uu in np.linspace(ua, ub, 5))
             su = (ub - ua) / float(np.clip(np.ceil(tu_turn / 0.11), 1, 48))
             sv = (vb - va) / float(np.clip(np.ceil(tv_turn / 0.11), 1, 48))
-            return dict(params=params, ev=ev, period=(None, None), step=(su, sv), kind="bspl")
+            def grid():
+                """the whole patch as a regular mesh, for faces that use the surface untrimmed (thread flanks, swept forms)"""
+                tu2 = turning(raw(np.linspace(ua, ub, 769), np.full(769, (va + vb) / 2))[0])
+                tv2 = turning(raw(np.full(769, (ua + ub) / 2), np.linspace(va, vb, 769))[0])
+                n1 = int(np.clip(np.ceil(tu2 / 0.24), 2, 360)); n2 = int(np.clip(np.ceil(tv2 / 0.24), 2, 360))
+                if n1 > 150: n2 = min(n2, 6)          # a long swept strip such as a thread flank needs few steps across
+                if n2 > 150: n1 = min(n1, 6)
+                uu, vv = np.meshgrid(np.linspace(ua, ub, n1 + 1), np.linspace(va, vb, n2 + 1), indexing="ij")
+                S, Nn = ev(uu.ravel(), vv.ravel())
+                idx = np.arange((n1 + 1) * (n2 + 1)).reshape(n1 + 1, n2 + 1)
+                a_, b_, c_, d_ = idx[:-1, :-1].ravel(), idx[1:, :-1].ravel(), idx[1:, 1:].ravel(), idx[:-1, 1:].ravel()
+                return S, Nn, np.vstack([np.column_stack([a_, b_, c_]), np.column_stack([a_, c_, d_])])
+            return dict(params=params, ev=ev, period=(None, None), step=(su, sv), kind="bspl", grid=grid)
         raise ValueError("surface " + name)
 
     # ---------------- faces ----------------
@@ -239,6 +252,23 @@ class Tess:
         s = self.s
         _, bounds, sid, sense = s.args(fid)
         sf = self.surface(sid)
+        if sf.get("grid"):
+            edge = []
+            for bd in bounds:
+                loop = s.args(bd)[1]
+                if s.name(loop) == "EDGE_LOOP":
+                    edge += [self.edge_points(int(s.args(oe)[3])) for oe in s.args(loop)[1]]
+            if edge:
+                B = np.vstack([np.asarray(e_).reshape(-1, 3) for e_ in edge])
+                G, GN, GT = sf["grid"]()
+                tol = 0.03 * float((G.max(0) - G.min(0)).max()) + 1e-6
+                if np.all(np.abs(B.min(0) - G.min(0)) < tol) and np.all(np.abs(B.max(0) - G.max(0)) < tol):
+                    if sense != "T":
+                        GN = -GN
+                    gg = np.cross(G[GT[:, 1]] - G[GT[:, 0]], G[GT[:, 2]] - G[GT[:, 0]])
+                    fl = (gg * GN[GT].mean(1)).sum(1) < 0
+                    GT[fl] = GT[fl][:, [0, 2, 1]]
+                    return G, GN, GT[np.linalg.norm(gg, axis=1) > 1e-14]
         loops3, loopsuv, loopdeg = [], [], []
         for bd in bounds:
             loop = s.args(bd)[1]
@@ -317,14 +347,44 @@ class Tess:
         seg0 = np.array(seg)
 
         def inside(q, sg, P):
-            x, y = q[:, 0][:, None], q[:, 1][:, None]
             a, b = P[sg[:, 0]], P[sg[:, 1]]
-            cond = (a[:, 1] > y) != (b[:, 1] > y)
-            xi = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / np.where(b[:, 1] == a[:, 1], 1e-30, b[:, 1] - a[:, 1])
-            return (cond & (x < xi)).sum(1) % 2 == 1
+            den = np.where(b[:, 1] == a[:, 1], 1e-30, b[:, 1] - a[:, 1])
+            out = np.zeros(len(q), bool)
+            if len(q) * len(sg) <= 4e6:
+                x, y = q[:, 0][:, None], q[:, 1][:, None]
+                cond = (a[:, 1] > y) != (b[:, 1] > y)
+                xi = a[:, 0] + (y - a[:, 1]) * (b[:, 0] - a[:, 0]) / den
+                return (cond & (x < xi)).sum(1) % 2 == 1
+            # a long boundary: sort the segments into horizontal bands and test each point against its own band only
+            ylo, yhi = np.minimum(a[:, 1], b[:, 1]), np.maximum(a[:, 1], b[:, 1])
+            y0, y1 = float(ylo.min()), float(yhi.max())
+            nb = int(min(8192, max(16, len(sg))))
+            k = nb / max(y1 - y0, 1e-30)
+            lo_b = np.clip(np.floor((ylo - y0) * k), 0, nb - 1).astype(np.int64); hi_b = np.clip(np.floor((yhi - y0) * k), 0, nb - 1).astype(np.int64)
+            cnt = hi_b - lo_b + 1
+            seg_idx = np.repeat(np.arange(len(sg)), cnt)
+            band = np.repeat(lo_b, cnt) + (np.arange(cnt.sum()) - np.repeat(np.cumsum(cnt) - cnt, cnt))
+            order = np.argsort(band, kind="stable"); seg_sorted = seg_idx[order]
+            starts = np.searchsorted(band[order], np.arange(nb + 1))
+            qb = np.clip(np.floor((q[:, 1] - y0) * k), 0, nb - 1).astype(np.int64)
+            qorder = np.argsort(qb, kind="stable"); qstarts = np.searchsorted(qb[qorder], np.arange(nb + 1))
+            for bnd in range(nb):
+                qi = qorder[qstarts[bnd]:qstarts[bnd + 1]]
+                si = seg_sorted[starts[bnd]:starts[bnd + 1]]
+                if len(qi) == 0 or len(si) == 0:
+                    continue
+                x, y = q[qi, 0][:, None], q[qi, 1][:, None]
+                aa, bb = a[si], b[si]
+                cond = (aa[:, 1] > y) != (bb[:, 1] > y)
+                xi = aa[:, 0] + (y - aa[:, 1]) * (bb[:, 0] - aa[:, 0]) / den[si]
+                out[qi] = (cond & (x < xi)).sum(1) % 2 == 1
+            return out
 
         def dist_to_boundary(q):
             a, b = pts[seg0[:, 0]], pts[seg0[:, 1]]
+            if len(q) * len(a) > 4e6:
+                from scipy.spatial import cKDTree
+                return cKDTree(np.vstack([a, (a + b) / 2, (3 * a + b) / 4, (a + 3 * b) / 4])).query(q)[0]
             ab = b - a
             t = np.clip(((q[:, None, :] - a) * ab).sum(2) / np.maximum((ab * ab).sum(1), 1e-30), 0, 1)
             return np.linalg.norm(q[:, None, :] - (a + t[:, :, None] * ab), axis=2).min(1)
@@ -396,6 +456,7 @@ class Tess:
             real = np.vstack([real, np.array(new)])
         else:
             self.warn.append(f"face #{fid}: boundary not fully recovered")
+            self._bad = True
         self.splits = getattr(self, "splits", 0) + splits
         if not len(tri):
             return None
@@ -418,13 +479,24 @@ class Tess:
         shell = s.args(bid)[1]
         Ps, Ns, Ts, off = [], [], [], 0
         for f in s.args(shell)[1]:
+            _t0 = time.time()
             r = self.face(int(f))
+            if os.environ.get("KAYSONS_VERBOSE") and time.time() - _t0 > 1.5: print("slow face", f, self.s.name(int(f)), round(time.time() - _t0, 1), "s", 0 if r is None else len(r[2]), "tris", flush=True)
             if r is None:
                 self.warn.append(f"face #{f}: skipped")
                 continue
             P, N, T = r
+            bad, self._bad = getattr(self, "_bad", False), False
+            if bad and len(T) > 3000 and os.environ.get("KAYSONS_DROP_BAD"):
+                # a face whose outline could not be rebuilt and came out as thousands of stray triangles: leave it out and remember where it was
+                DROPPED.append(P[np.unique(T)] * self.k)
+                self.warn.append(f"face #{f}: left out")
+                continue
             Ps.append(P); Ns.append(N); Ts.append(T + off); off += len(P)
         return np.vstack(Ps) * self.k, np.vstack(Ns), np.vstack(Ts)
+
+
+DROPPED = []
 
 
 def open_edges(P, T, tol=1e-4):
@@ -446,7 +518,8 @@ def load(path):
             pre = s.args(u)["SI_UNIT"][0]
             unit = {"MILLI": 1.0, "CENTI": 10.0, None: 1000.0}.get(pre, 1.0)
             break
-    t = Tess(s, unit)
+    import os
+    t = Tess(s, unit, chord_mm=float(os.environ.get("KAYSONS_CHORD", "0.03")))
     reps, pname, same, kids = s.solids()
     out = []        # (name, product, P, N, T)
     placed = {}     # brep rep -> list of 4x4

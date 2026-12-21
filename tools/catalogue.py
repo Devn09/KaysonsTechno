@@ -23,7 +23,7 @@ GROUPS = [
      "alt": "Illustration of an indicator lamp, a push button, a selector switch and an emergency stop on a cover", "credit": "Illustration",
      "lead": "The operators and lamps that turn an enclosure into a control station."},
     {"id": "sensor-heads", "title": "Sensor and connector heads", "image_wide": "assets/products/group-head.webp",
-     "alt": "Illustration of a connection head with its screw cover lifted", "credit": "Illustration",
+     "alt": "Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries", "credit": "Type B head, from Kaysons CAD",
      "lead": "Termination heads for temperature sensors and heating elements."},
 ]
 
@@ -96,7 +96,7 @@ RANGES = [
         "features": ["Push buttons and selector switches", "Indicating lamps"],
     },
     {
-        "id": "connection-heads", "image": "assets/products/group-head.webp", "alt": "Illustration of a connection head with its screw cover lifted", "credit": "Illustration", "group": "sensor-heads", "title": "Sensor and connector heads",
+        "id": "connection-heads", "image": "assets/products/group-head.webp", "alt": "Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries", "credit": "Type B head, from Kaysons CAD", "group": "sensor-heads", "title": "Sensor and connector heads",
         "lead": "Connection heads for resistance thermometers, thermocouples and heaters.",
         "text": "The head houses the terminal block at the end of a sensor or heating element and provides the cable entry.",
         "features": ["RTD, thermocouple and heater terminations", "Multipurpose heads for general terminations"],

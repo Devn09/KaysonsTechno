@@ -1,3 +1,18 @@
+# Version 8 — 22 December 2026
+
+Requested: the Type B sensor head from its STEP file; a fillable PDF form like BARTEC's; something other than scroll-driven motion for the About page; a better colour scheme and style throughout. Astryx and the unslop skill were named as references.
+
+- New look on every page. Light, neutral surfaces with the greys, radii and typeface (Figtree) of the Astryx neutral theme. The live models sit in dark viewer windows; the product tiles and the footer are the only other dark surfaces. Kaysons red is kept for the logo and for a small lamp dot beside what is selected; a green dot marks what is live.
+- Header is a plain white bar. Buttons are rectangles with a 10 px radius. Headings and buttons no longer end with a period.
+- Removed: opening curtain, pointer companion, magnetic buttons, ember under picture slots, scroll progress line, wheel smoothing, parallax, drifting industries line, reveal-on-scroll, page-to-page transition, the count-up on the About figures, the large grey sentence in the footer.
+- Home page: the enclosure has its own viewer with three buttons (Assembled, Inside, Apart). "Made under one roof" and "Everything under one roof" are merged into one section with the works photograph. Approvals and industries are plain lists.
+- About page rebuilt without scroll-driven motion: the four stages of manufacture are chosen by clicking, with Previous and Next, or with the arrow keys.
+- Sensor head: `assets/models/head.js` and `assets/products/group-head.webp` are now made from `Type B.step` (body, screw cover on its inclined joint, seal ring). Captions changed from "Illustration" to "Type B head, from Kaysons CAD".
+- `stage.js`: new `KStage.viewer()` (a viewer window with its own canvas, drawn only while on screen and only when something moves) and a `local` option that fits the model to the canvas instead of the window.
+- Contact page: boxed form fields; link to the new fillable PDF, `assets/docs/Kaysons-Customer-Requirements-Form.pdf` (two pages, 139 fields).
+- Fonts: Figtree replaces Inter (`assets/fonts/`, licence included).
+- `tools/render/tess.py` can now convert files with long trimmed B-spline faces without running out of memory.
+
 # Version 7 — 11 December 2026
 
 Requested: the home page revolved around the enclosure and did not read as a home page for Kaysons; make it central; enhance the About page; the products page is good.
