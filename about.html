@@ -6,7 +6,7 @@
 <title>About us | Kaysons Techno Equipments</title>
 <meta name="description" content="Kaysons Techno Equipments Private Limited, established 1996 at Vitthal Udyognagar, Gujarat: the company, how its equipment is made, quality and approvals.">
 <link rel="canonical" href="https://www.kaysonstechno.com/about.html">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#07090c">
 <link rel="icon" href="kaysons-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="kaysons-mark.png">
 <meta property="og:type" content="website">
@@ -14,20 +14,22 @@
 <meta property="og:description" content="Kaysons Techno Equipments Private Limited, established 1996 at Vitthal Udyognagar, Gujarat: the company, how its equipment is made, quality and approvals.">
 <meta property="og:url" content="https://www.kaysonstechno.com/about.html">
 <meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
-<link rel="preload" href="assets/fonts/figtree-latin-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/figtree-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="kaysons.css?v=8.0">
-<script>(function(){var d=document.documentElement;d.className="js seen";try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
+<link rel="preload" href="assets/fonts/sora-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="kaysons.css?v=10.0">
+<script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}try{if(sessionStorage.getItem("k-nav")){sessionStorage.removeItem("k-nav");d.className+=" arriving seen"}}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
 <script src="site-config.js" defer></script>
-<script src="kaysons.js?v=8.0" defer></script>
-<script src="stage.js?v=8.0" defer></script>
-<script src="about.js?v=8.0" defer></script>
+<script src="kaysons.js?v=10.0" defer></script>
+<script src="stage.js?v=10.0" defer></script>
+<script src="about.js?v=10.0" defer></script>
 </head>
 <body class="page-about">
 <a class="skip" href="#main">Skip to content</a>
+<div class="intro" aria-hidden="true"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt=""><span></span></div>
+<div class="progress" aria-hidden="true"></div>
 <header class="hdr">
-  <div class="wrap hdr-in">
-    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="kaysons-logo.jpg" width="500" height="93" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
+  <div class="hdr-in">
+    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
     <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="products.html">Products</a><a href="about.html" aria-current="page">About us</a><a class="nav-cta" href="contact.html">Contact</a></nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
@@ -36,78 +38,78 @@
   <nav aria-label="Menu"><ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="about.html" aria-current="page">About us</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
   <div class="menu-foot"><span>Works: Vitthal Udyognagar, Gujarat, India</span><a href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a><a href="tel:+917211116003">+91 72111 16003</a></div>
 </div>
+<div class="cursor" aria-hidden="true"><i></i><b></b></div>
 <main id="main">
 <section class="phead about-head">
   <div class="wrap about-head-grid">
     <div>
-      <h1 class="display-2">One discipline since 1996</h1>
-      <p class="lead">Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.</p>
+      <h1 class="display" data-lines>One discipline since 1996.</h1>
+      <p class="lead" data-reveal style="--i:2">Kaysons Techno Equipments designs and makes electrical equipment for explosive gas and dust atmospheres.</p>
     </div>
-    <figure class="about-photo"><img src="assets/kaysons-works.webp" srcset="assets/kaysons-works-800.webp 800w, assets/kaysons-works.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1600" alt="The Kaysons works at Vitthal Udyognagar, seen from the entrance drive" fetchpriority="high" decoding="async"><figcaption>The works at Vitthal Udyognagar</figcaption></figure>
+    <figure class="about-photo" data-reveal="clip"><div class="works-img" data-parallax="5"><img src="assets/kaysons-works.webp" srcset="assets/kaysons-works-800.webp 800w, assets/kaysons-works.webp 1600w" sizes="(min-width: 900px) 44vw, 92vw" width="1600" height="1600" alt="The Kaysons works at Vitthal Udyognagar, seen from the entrance drive" fetchpriority="high" decoding="async"></div></figure>
   </div>
 </section>
 <section class="facts" aria-label="Kaysons in figures">
   <div class="wrap">
-    <dl class="facts-row">
-      <div><dt>Established</dt><dd>1996</dd><p>On 13 February, at Vitthal Udyognagar.</p></div>
-      <div><dt>Years</dt><dd data-years="1996">30</dd><p>Of one discipline: equipment for hazardous areas.</p></div>
-      <div><dt>Ranges</dt><dd>12</dd><p>In five product groups, from enclosures to sensor heads.</p></div>
-      <div><dt>Site</dt><dd>1</dd><p>For design, foundry, machining, finishing, assembly and test.</p></div>
+    <dl class="facts-row" data-stagger>
+      <div><dt>Established</dt><dd data-count="1996" data-from="1966">1996</dd><p>On 13 February, at Vitthal Udyognagar.</p></div>
+      <div><dt>Years</dt><dd data-count="30" data-years="1996">30</dd><p>Of one discipline: equipment for hazardous areas.</p></div>
+      <div><dt>Ranges</dt><dd data-count="12">12</dd><p>In five product groups, from enclosures to sensor heads.</p></div>
+      <div><dt>Site</dt><dd data-count="1">1</dd><p>For design, foundry, machining, finishing, assembly and test.</p></div>
     </dl>
   </div>
 </section>
 <section class="sec about-story">
   <div class="wrap cols">
-    <h2 class="label c-label">Company</h2>
-    <div class="story c-main">
+    <p class="label c-label" data-reveal>Company</p>
+    <div class="story c-main" data-stagger>
       <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
       <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
     </div>
   </div>
 </section>
-<section class="sec process" id="process">
-  <div class="wrap">
-    <div class="process-head">
-      <h2 class="display-2">From drawing to final test</h2>
-      <p class="lead">Four stages, all at the Kaysons works. Select a stage to see it on a KJC enclosure.</p>
-    </div>
-    <div class="process-grid" data-process>
-      <div class="process-side">
-        <ol class="proc-list"><li class="proc-item is-on" data-step="design" data-still="assets/process/design.webp" data-alt="KJC enclosure shown transparent, with the mounting plate and the components inside">
-          <h3><button class="proc-btn" type="button" aria-expanded="true" aria-controls="proc-design"><span class="proc-n">1</span><span>Design</span></button></h3>
+<section class="theatre" id="process" data-process>
+  <div class="wrap theatre-grid">
+    <div class="theatre-copy">
+      <h2 class="display-2" data-lines>From drawing to final test.</h2>
+      <ol class="proc-list" data-reveal style="--i:2"><li class="proc-item is-on" data-step="design" data-still="assets/process/design.webp" data-alt="Enclosure shown transparent, with the mounting plate and the components inside">
+          <h3><button class="proc-btn" type="button" aria-expanded="true" aria-controls="proc-design"><span class="proc-n">01</span><span class="proc-t">Design</span></button></h3>
           <div class="proc-body" id="proc-design"><p>Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.</p></div>
-        </li><li class="proc-item" data-step="cast" data-still="assets/hero/kjc-apart.webp" data-alt="KJC enclosure taken apart: fasteners, cover with operators, mounting plate and body">
-          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-cast"><span class="proc-n">2</span><span>Cast and machine</span></button></h3>
+          <i class="proc-bar" aria-hidden="true"></i>
+        </li><li class="proc-item" data-step="cast" data-still="assets/hero/kjc-apart.webp" data-alt="Enclosure taken apart: fasteners, cover with operators, mounting plate and body">
+          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-cast"><span class="proc-n">02</span><span class="proc-t">Cast and machine</span></button></h3>
           <div class="proc-body" id="proc-cast"><p>Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.</p></div>
-        </li><li class="proc-item" data-step="finish" data-still="assets/process/finish.webp" data-alt="KJC enclosure assembled, seen from the hinge side">
-          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-finish"><span class="proc-n">3</span><span>Finish</span></button></h3>
+          <i class="proc-bar" aria-hidden="true"></i>
+        </li><li class="proc-item" data-step="finish" data-still="assets/process/finish.webp" data-alt="Enclosure assembled, seen from the hinge side">
+          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-finish"><span class="proc-n">03</span><span class="proc-t">Finish</span></button></h3>
           <div class="proc-body" id="proc-finish"><p>Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.</p></div>
-        </li><li class="proc-item" data-step="test" data-still="assets/process/test.webp" data-alt="KJC enclosure assembled, seen from the front">
-          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-test"><span class="proc-n">4</span><span>Test</span></button></h3>
+          <i class="proc-bar" aria-hidden="true"></i>
+        </li><li class="proc-item" data-step="test" data-still="assets/process/test.webp" data-alt="Enclosure assembled, seen from the front">
+          <h3><button class="proc-btn" type="button" aria-expanded="false" aria-controls="proc-test"><span class="proc-n">04</span><span class="proc-t">Test</span></button></h3>
           <div class="proc-body" id="proc-test"><p>Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.</p></div>
+          <i class="proc-bar" aria-hidden="true"></i>
         </li></ol>
-        <div class="proc-nav" data-proc-nav hidden>
-          <button class="btn btn-line" type="button" data-proc-prev>Previous</button>
-          <button class="btn" type="button" data-proc-next>Next stage</button>
-          <p class="proc-count" data-proc-count aria-live="polite">Stage 1 of 4</p>
-        </div>
+      <div class="proc-nav" data-proc-nav hidden>
+        <button class="proc-arrow" type="button" data-proc-prev aria-label="Previous stage"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3M9 4l-6 6 6 6"/></svg></button>
+        <button class="proc-arrow" type="button" data-proc-next aria-label="Next stage"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
+        <button class="proc-play" type="button" data-proc-play aria-pressed="true">Pause</button>
+        <p class="proc-count" data-proc-count aria-live="polite">01 / 04</p>
       </div>
-      <div class="viewer viewer-process" data-viewer="process" data-ver="8.0">
-        <img class="viewer-still" data-proc-still src="assets/process/design.webp" width="1200" height="900" alt="KJC enclosure shown transparent, with the mounting plate and the components inside" loading="lazy" decoding="async">
-        <div class="viewer-top"><p class="viewer-name"><i class="lamp lamp-live" aria-hidden="true"></i>KJC enclosure</p></div>
-        <p class="viewer-foot"><span data-hint data-fine="Drag to turn it" data-touch="Swipe to turn it">Drawn from Kaysons CAD</span><span>Internal layout shown for illustration</span></p>
-      </div>
+    </div>
+    <div class="viewer" data-viewer="process" data-ver="10.0" data-cursor="Drag">
+      <div class="viewer-glow" aria-hidden="true"></div>
+      <img class="viewer-still" data-proc-still src="assets/process/design.webp" width="1200" height="900" alt="Enclosure shown transparent, with the mounting plate and the components inside" loading="lazy" decoding="async">
     </div>
   </div>
 </section>
 <section class="sec about-quality" id="approvals">
   <div class="wrap quality">
     <div>
-      <h2>Quality and approvals</h2>
-      <p class="lead">Quality processes are structured around ISO 9001:2015 and the requirements of ISO/IEC 80079-34 for the manufacture of Ex equipment.</p>
-      <p class="lead muted">The approved drawing, the product specification and the scope of the applicable certificate govern the release of every unit.</p>
+      <h2 data-lines>Quality and approvals</h2>
+      <p class="lead" data-reveal style="margin-top:28px">Quality processes are structured around ISO 9001:2015 and the requirements of ISO/IEC 80079-34 for the manufacture of Ex equipment.</p>
+      <p class="lead muted" data-reveal>The approved drawing, the product specification and the scope of the applicable certificate govern the release of every unit.</p>
     </div>
-    <div>
+    <div data-reveal>
       <ul class="marks"><li><img src="assets/approvals/iecex.png" alt="" loading="lazy">IECEx</li><li><img src="assets/approvals/atex.webp" alt="" loading="lazy">ATEX</li><li><span class="mark-word" aria-hidden="true">JPEx</span>JPEx</li><li><img src="assets/approvals/peso.jpg" alt="" loading="lazy">PESO</li><li><img src="assets/approvals/dgms.png" alt="" loading="lazy">DGMS</li><li><img src="assets/approvals/eil.png" alt="" loading="lazy">EIL</li></ul>
       <p class="marks-note">Approvals depend on the model and its configuration. The certificate for the selected model is supplied with the offer.</p>
     </div>
@@ -116,8 +118,8 @@
 </main>
 <footer class="ftr">
   <div class="wrap ftr-cta">
-    <h2 class="display-2">Visit the works in Vitthal Udyognagar</h2>
-    <a class="btn btn-light" href="contact.html#works">Find the works</a>
+    <h2 class="display-2" data-lines>Visit the works in Vitthal Udyognagar.</h2>
+    <a class="btn btn-light" href="contact.html#works" data-reveal>Find the works <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a>
   </div>
   <div class="wrap ftr-grid">
     <div>
@@ -138,7 +140,7 @@
   </div>
   <div class="wrap ftr-base">
     <span>© 2026 Kaysons Techno Equipments Private Limited</span>
-    <span class="ftr-live"><i class="lamp lamp-live" aria-hidden="true"></i>Works time <b data-clock>--:--</b> IST</span>
+    <span class="ftr-live"><i></i>Works time <b data-clock>--:--</b> IST</span>
     <div><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><button type="button" data-manage-consent hidden>Analytics preference</button></div>
   </div>
 </footer>

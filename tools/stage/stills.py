@@ -7,11 +7,17 @@ import os
 OUT = os.environ.get("KAYSONS_OUT", os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "..", "assets")) + "/"
 PORT = os.environ.get("KAYSONS_PORT", "8770")
 JOBS = [  # file, W, H, query, background (None = keep transparent), quality
-    ("products/group-enclosures.webp", 1800, 1125, "o=family&yaw=-33&pitch=-9&rect=0.18,0.03,0.99,0.66", "dark", 82),
+    ("products/group-enclosures.webp", 1800, 1125, "o=kjc&yaw=-33&pitch=-9&rect=0.50,0.07,0.95,0.93", "dark", 82),
     ("products/group-gland.webp", 1800, 1125, "o=gland&e=0.66&yaw=-24&pitch=13&rect=0.28,0.10,0.985,0.80", "dark", 82),
     ("products/group-plug.webp", 1800, 1125, "o=plug&e=0.6&yaw=-46&pitch=-8&rect=0.44,0.07,0.97,0.88", "dark", 82),
     ("products/group-operators.webp", 1800, 1125, "o=operators&e=0&yaw=-34&pitch=-9&rect=0.48,0.07,0.95,0.90", "dark", 82),
     ("products/group-head.webp", 1800, 1125, "o=head&e=0.78&yaw=-30&pitch=13&rect=0.47,0.05,0.95,0.93", "dark", 82),
+    # range sheets on the products page: the product in the middle of the picture
+    ("products/sheet-enclosure.webp", 1600, 1100, "o=kjc&yaw=-30&pitch=-8&rect=0.24,0.07,0.76,0.93", "dark", 84),
+    ("products/sheet-gland.webp", 1600, 1100, "o=gland&e=0.5&yaw=-24&pitch=13&rect=0.10,0.16,0.90,0.84", "dark", 84),
+    ("products/sheet-plug.webp", 1600, 1100, "o=plug&e=0.5&yaw=-46&pitch=-8&rect=0.055,0.10,0.775,0.90", "dark", 84),
+    ("products/sheet-operators.webp", 1600, 1100, "o=operators&yaw=-34&pitch=-9&rect=0.22,0.08,0.78,0.92", "dark", 84),
+    ("products/sheet-head.webp", 1600, 1100, "o=head&e=0.7&yaw=-28&pitch=12&rect=0.27,0.05,0.73,0.95", "dark", 84),
     ("hero/kjc-apart.webp", 1400, 1000, "o=kjc&e=1&yaw=-56&pitch=-13&rect=0.03,0.03,0.97,0.97", None, 84),
     # about page, process steps: shown where the live viewer cannot run
     ("process/design.webp", 1200, 900, "o=kjc&x=1&yaw=-28&pitch=-8&rect=0.05,0.05,0.95,0.95", None, 84),
@@ -22,7 +28,7 @@ def backdrop(W, H, cx, cy):
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     d = np.sqrt(((x - cx * W) / (W * 0.52)) ** 2 + ((y - cy * H) / (H * 0.62)) ** 2)
     g = np.clip(1 - d, 0, 1) ** 1.6
-    base = np.array([8, 8, 9], np.float32) + g[..., None] * np.array([30, 31, 35], np.float32)
+    base = np.array([7, 9, 12], np.float32) + g[..., None] * np.array([30, 37, 50], np.float32)
     base += np.random.default_rng(7).normal(0, 0.8, base.shape).astype(np.float32)
     return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
 async def main(only):

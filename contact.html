@@ -6,7 +6,7 @@
 <title>Contact | Kaysons Techno Equipments</title>
 <meta name="description" content="Sales and office contacts, works address with map, and technical enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
 <link rel="canonical" href="https://www.kaysonstechno.com/contact.html">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#07090c">
 <link rel="icon" href="kaysons-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="kaysons-mark.png">
 <meta property="og:type" content="website">
@@ -14,18 +14,20 @@
 <meta property="og:description" content="Sales and office contacts, works address with map, and technical enquiry form of Kaysons Techno Equipments Private Limited, Vitthal Udyognagar, Gujarat.">
 <meta property="og:url" content="https://www.kaysonstechno.com/contact.html">
 <meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
-<link rel="preload" href="assets/fonts/figtree-latin-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/figtree-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="kaysons.css?v=8.0">
-<script>(function(){var d=document.documentElement;d.className="js seen";try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
+<link rel="preload" href="assets/fonts/sora-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="kaysons.css?v=10.0">
+<script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}try{if(sessionStorage.getItem("k-nav")){sessionStorage.removeItem("k-nav");d.className+=" arriving seen"}}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
 <script src="site-config.js" defer></script>
-<script src="kaysons.js?v=8.0" defer></script>
+<script src="kaysons.js?v=10.0" defer></script>
 </head>
 <body class="page-contact">
 <a class="skip" href="#main">Skip to content</a>
+<div class="intro" aria-hidden="true"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt=""><span></span></div>
+<div class="progress" aria-hidden="true"></div>
 <header class="hdr">
-  <div class="wrap hdr-in">
-    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="kaysons-logo.jpg" width="500" height="93" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
+  <div class="hdr-in">
+    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
     <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="products.html">Products</a><a href="about.html">About us</a><a class="nav-cta" href="contact.html" aria-current="page">Contact</a></nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
@@ -34,14 +36,15 @@
   <nav aria-label="Menu"><ul><li><a href="index.html">Home</a></li><li><a href="products.html">Products</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html" aria-current="page">Contact</a></li></ul></nav>
   <div class="menu-foot"><span>Works: Vitthal Udyognagar, Gujarat, India</span><a href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a><a href="tel:+917211116003">+91 72111 16003</a></div>
 </div>
+<div class="cursor" aria-hidden="true"><i></i><b></b></div>
 <main id="main">
 <section class="phead">
   <div class="wrap">
-    <h1 class="display-2">Talk to the sales office</h1>
-    <p class="lead">Send the specification, the area classification and the cable schedule. The enquiry form below asks for them step by step.</p><p class="where"><i class="lamp" aria-hidden="true"></i><span>Works: Vitthal Udyognagar, Gujarat, India</span><a class="link" href="#works">Show on map</a></p>
+    <h1 class="display-2" data-lines>Talk to the sales office.</h1>
+    <p class="lead" data-reveal style="--i:2">Send the specification, the area classification and the cable schedule. The enquiry form below asks for them step by step.</p><p class="where" data-reveal style="--i:3"><i></i><span>Works: Vitthal Udyognagar, Gujarat, India</span><a class="link" href="#works">Show on map <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a></p>
   </div>
 </section><div class="wrap contact">
-  <div class="contact-side">
+  <div data-stagger>
     <div class="c-block"><p class="label">Sales</p>
       <a class="big" href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a>
       <a href="tel:+917211116003">+91 72111 16003</a>
@@ -55,10 +58,10 @@
     </div>
     <div class="c-block"><p class="label">Requirements form</p>
       <p class="muted">The same questions as a PDF, to fill in on screen or on paper and return by email.</p>
-      <a class="link" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Download the form (PDF, 2 pages)</a>
+      <a class="link" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Download the form (PDF, 2 pages) <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a>
     </div>
   </div>
-  <form class="form" id="enquiry-form" novalidate>
+  <form class="form" id="enquiry-form" novalidate data-reveal>
     <div class="form-top">
       <h2>Enquiry</h2>
       <ol class="form-steps" aria-hidden="true"><li class="on"><b>1</b><span>Contact</span></li><li><b>2</b><span>Application</span></li><li><b>3</b><span>Requirement</span></li></ol>
@@ -67,9 +70,9 @@
     <fieldset class="step" data-step="1">
       <legend><b>1</b>Contact</legend>
       <div class="f-row"><div class="fl"><input id="company" name="company" type="text" autocomplete="organization" required maxlength="160" placeholder=" "><label for="company">Company</label><p class="field-error" id="company-error"></p></div><div class="fl"><input id="from-name" name="from_name" type="text" autocomplete="name" required maxlength="100" placeholder=" "><label for="from-name">Contact person</label><p class="field-error" id="from-name-error"></p></div></div>
-      <div class="f-row"><div class="fl"><input id="reply-to" name="reply_to" type="email" autocomplete="email" required maxlength="254" placeholder=" "><label for="reply-to">Email</label><p class="field-error" id="reply-to-error"></p></div><div class="fl"><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder=" "><label for="phone">Telephone, with country code</label><p class="field-error" id="phone-error"></p></div></div>
+      <div class="f-row"><div class="fl"><input id="reply-to" name="reply_to" type="email" autocomplete="email" required maxlength="254" placeholder=" "><label for="reply-to">Email</label><p class="field-error" id="reply-to-error"></p></div><div class="fl"><input id="phone" name="phone" type="tel" autocomplete="tel" required maxlength="40" placeholder=" "><label for="phone">International phone</label><p class="field-error" id="phone-error"></p></div></div>
       <div class="f-row"><div class="fl"><input id="country" name="country" type="text" autocomplete="country-name" required maxlength="80" placeholder=" "><label for="country">Country</label><p class="field-error" id="country-error"></p></div><div class="fl"><input id="city" name="city" type="text" autocomplete="address-level2" maxlength="80" placeholder=" "><label for="city">City<span class="opt">optional</span></label><p class="field-error" id="city-error"></p></div></div>
-      <div class="fl"><input id="project" name="project" type="text" maxlength="160" placeholder=" "><label for="project">Project name or reference<span class="opt">optional</span></label><p class="field-error" id="project-error"></p></div>
+      <div class="fl"><input id="project" name="project" type="text" maxlength="160" placeholder=" "><label for="project">Project or reference<span class="opt">optional</span></label><p class="field-error" id="project-error"></p></div>
     </fieldset>
     <fieldset class="step" data-step="2">
       <legend><b>2</b>Area of application</legend>
@@ -116,8 +119,8 @@
     </fieldset>
     <div class="form-nav">
       <button class="btn btn-line" type="button" data-back hidden>Back</button>
-      <button class="btn" type="button" data-next hidden>Continue</button>
-      <button class="btn form-submit" type="submit"><span>Send enquiry</span></button>
+      <button class="btn" type="button" data-next hidden>Continue <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
+      <button class="btn form-submit" type="submit"><span>Send enquiry</span> <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></button>
     </div>
     <p class="form-status" role="status" aria-live="polite"></p>
     <section class="sent" hidden aria-labelledby="sent-heading" tabindex="-1">
@@ -136,7 +139,7 @@
 </div>
 <section class="map" id="works">
   <div class="map-frame" data-map="https://www.google.com/maps?q=Kaysons%20Techno%20Equipments%20Pvt.%20Ltd.%2C%201802%2F7%2C%20Phase%20IV%2C%20GIDC%20Estate%2C%20Vitthal%20Udyognagar%2C%20Gujarat%20388121&amp;output=embed"><span class="ph-label">Map of the works</span></div>
-  <div class="map-card">
+  <div class="map-card" data-reveal>
     <p class="label">Registered office and works</p>
     <address>Kaysons Techno Equipments Private Limited<br>1802/7, Phase IV, G.I.D.C. Estate<br>Vitthal Udyognagar 388 121<br>Dist. Anand, Gujarat, India</address>
     <p class="map-coords">22.524° N, 72.920° E</p>
@@ -165,7 +168,7 @@
   </div>
   <div class="wrap ftr-base">
     <span>© 2026 Kaysons Techno Equipments Private Limited</span>
-    <span class="ftr-live"><i class="lamp lamp-live" aria-hidden="true"></i>Works time <b data-clock>--:--</b> IST</span>
+    <span class="ftr-live"><i></i>Works time <b data-clock>--:--</b> IST</span>
     <div><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><button type="button" data-manage-consent hidden>Analytics preference</button></div>
   </div>
 </footer>

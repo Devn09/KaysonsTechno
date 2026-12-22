@@ -1,17 +1,30 @@
-# Version 8 — 22 December 2026
+# Version 10 — 22 December 2026
 
-Requested: the Type B sensor head from its STEP file; a fillable PDF form like BARTEC's; something other than scroll-driven motion for the About page; a better colour scheme and style throughout. Astryx and the unslop skill were named as references.
+Requested: a more professional finish while keeping the character of version 9, with transitions and smooth scrolling where they help.
 
-- New look on every page. Light, neutral surfaces with the greys, radii and typeface (Figtree) of the Astryx neutral theme. The live models sit in dark viewer windows; the product tiles and the footer are the only other dark surfaces. Kaysons red is kept for the logo and for a small lamp dot beside what is selected; a green dot marks what is live.
-- Header is a plain white bar. Buttons are rectangles with a 10 px radius. Headings and buttons no longer end with a period.
-- Removed: opening curtain, pointer companion, magnetic buttons, ember under picture slots, scroll progress line, wheel smoothing, parallax, drifting industries line, reveal-on-scroll, page-to-page transition, the count-up on the About figures, the large grey sentence in the footer.
-- Home page: the enclosure has its own viewer with three buttons (Assembled, Inside, Apart). "Made under one roof" and "Everything under one roof" are merged into one section with the works photograph. Approvals and industries are plain lists.
-- About page rebuilt without scroll-driven motion: the four stages of manufacture are chosen by clicking, with Previous and Next, or with the arrow keys.
-- Sensor head: `assets/models/head.js` and `assets/products/group-head.webp` are now made from `Type B.step` (body, screw cover on its inclined joint, seal ring). Captions changed from "Illustration" to "Type B head, from Kaysons CAD".
-- `stage.js`: new `KStage.viewer()` (a viewer window with its own canvas, drawn only while on screen and only when something moves) and a `local` option that fits the model to the canvas instead of the window.
-- Contact page: boxed form fields; link to the new fillable PDF, `assets/docs/Kaysons-Customer-Requirements-Form.pdf` (two pages, 139 fields).
-- Fonts: Figtree replaces Inter (`assets/fonts/`, licence included).
-- `tools/render/tess.py` can now convert files with long trimmed B-spline faces without running out of memory.
+- Page change: a dark sheet with a red edge rises, the next page opens as it leaves, and the header stays in place. It works from a folder as well as on a server, and replaces the browser's own page transition.
+- Headings rise line by line; range sheets, product tiles and the steps of the enquiry form move in from the side they lie on.
+- Smooth scrolling: a longer, softer glide for mouse wheels, kept on at lower frame rates than before; links within a page travel in one movement that starts and ends gently.
+- The header lines up with the content, steps aside while reading down and returns when the page moves up.
+- Home: the brand sentence has its own side of the screen instead of lying over the enclosure; each product group shows its description while it is in view; the parts leave with their section, so there is no empty stretch before the approvals.
+- Products: the whole accordion fits the first screen; closed tiles are darker and wake under the pointer.
+- About: each approval mark stands on its own plaque on the dark ground. Contact: dark map.
+- Phones: product tiles use pictures with the product in the middle (`sheet-*.webp`) instead of the wide desktop pictures; the live models are balanced so that what is seen is centred; closed tiles fade to dark behind their titles.
+- Removed: repeated lines ("Everything under one roof", the large footer sentence, "Twelve ranges in five groups" on the group list), labels above headings that said the same as the heading, the caption on the works photograph, the blinking dot in the footer.
+
+# Version 9 — 22 December 2026
+
+Requested: version 8 (the light redesign) looked worse than version 7; go back to something bold and make it look professionally designed; no "KJC" or "illustration" captions on pictures; one enclosure instead of the whole series; present and describe the products the way BARTEC, R. STAHL and CMP do.
+
+- Built on version 7, not on version 8. The light theme of version 8 is dropped.
+- New art direction on every page: cool graphite ground lit from the upper right with a red glow from the lower left, film grain on desktop, Sora for headings, a dark glass header with the logo for dark grounds, arrows in red discs on the buttons, tracked labels with a red rule.
+- The live model now stands in its own light on a faint measuring grid, with a shadow under it.
+- Every picture caption and credit is removed ("KJC series, from Kaysons CAD", "Illustration", "drawn live from Kaysons CAD", "Internal layout shown for illustration"), and the series name is gone from the text and the picture descriptions.
+- Products: the Enclosures tile shows one enclosure instead of the series. Range sheets are dark and laid out like a data sheet (highlights, description, technical data), after the product pages of BARTEC, R. STAHL and CMP, with a centred picture where a model exists and a link to the PDF requirements form.
+- Home: approvals and industries are two cards that light up under the pointer.
+- About: "From drawing to final test" no longer follows the scroll. It plays through four stages by itself and is worked by clicking, arrows, Play/Pause or the arrow keys.
+- Kept from version 8: the sensor head made from `Type B.step`, the fillable PDF form (linked from the Contact page and the range sheets), the viewer in `stage.js`, the converter fixes.
+- Contact, legal and error pages are dark like the rest; the enquiry form stays a light sheet.
 
 # Version 7 — 11 December 2026
 

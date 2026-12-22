@@ -6,7 +6,7 @@
 <title>Products | Kaysons Techno Equipments</title>
 <meta name="description" content="Kaysons product range: Ex d and Ex e enclosures, cable glands and entry accessories, plugs and sockets, cover mounting accessories, sensor and connector heads.">
 <link rel="canonical" href="https://www.kaysonstechno.com/products.html">
-<meta name="theme-color" content="#ffffff">
+<meta name="theme-color" content="#07090c">
 <link rel="icon" href="kaysons-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="kaysons-mark.png">
 <meta property="og:type" content="website">
@@ -14,18 +14,20 @@
 <meta property="og:description" content="Kaysons product range: Ex d and Ex e enclosures, cable glands and entry accessories, plugs and sockets, cover mounting accessories, sensor and connector heads.">
 <meta property="og:url" content="https://www.kaysonstechno.com/products.html">
 <meta property="og:image" content="https://www.kaysonstechno.com/kaysons-logo.jpg">
-<link rel="preload" href="assets/fonts/figtree-latin-500.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="preload" href="assets/fonts/figtree-latin-400.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="kaysons.css?v=8.0">
-<script>(function(){var d=document.documentElement;d.className="js seen";try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}setTimeout(function(){if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
+<link rel="preload" href="assets/fonts/sora-var.woff" as="font" type="font/woff" crossorigin>
+<link rel="preload" href="assets/fonts/inter-400.woff" as="font" type="font/woff" crossorigin>
+<link rel="stylesheet" href="kaysons.css?v=10.0">
+<script>(function(){var d=document.documentElement;d.className="js";try{if(sessionStorage.getItem("k-intro"))d.className+=" seen";else sessionStorage.setItem("k-intro","1")}catch(e){d.className+=" seen"}try{if(!matchMedia("(prefers-reduced-motion: reduce)").matches)d.className+=" pin-on"}catch(e){}try{if(sessionStorage.getItem("k-nav")){sessionStorage.removeItem("k-nav");d.className+=" arriving seen"}}catch(e){}setTimeout(function(){if(!window.KAYSONS_READY)d.className+=" no-anim seen";if(!window.KAYSONS_HOME)d.className=d.className.replace(" pin-on","")},3000)})();</script>
 <script src="site-config.js" defer></script>
-<script src="kaysons.js?v=8.0" defer></script>
+<script src="kaysons.js?v=10.0" defer></script>
 </head>
 <body class="page-products">
 <a class="skip" href="#main">Skip to content</a>
+<div class="intro" aria-hidden="true"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt=""><span></span></div>
+<div class="progress" aria-hidden="true"></div>
 <header class="hdr">
-  <div class="wrap hdr-in">
-    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="kaysons-logo.jpg" width="500" height="93" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
+  <div class="hdr-in">
+    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
     <nav class="nav" aria-label="Main"><a href="index.html">Home</a><a href="products.html" aria-current="page">Products</a><a href="about.html">About us</a><a class="nav-cta" href="contact.html">Contact</a></nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
@@ -34,243 +36,305 @@
   <nav aria-label="Menu"><ul><li><a href="index.html">Home</a></li><li><a href="products.html" aria-current="page">Products</a></li><li><a href="about.html">About us</a></li><li><a href="contact.html">Contact</a></li></ul></nav>
   <div class="menu-foot"><span>Works: Vitthal Udyognagar, Gujarat, India</span><a href="mailto:sales@kaysonstechno.com">sales@kaysonstechno.com</a><a href="tel:+917211116003">+91 72111 16003</a></div>
 </div>
+<div class="cursor" aria-hidden="true"><i></i><b></b></div>
 <main id="main">
 <section class="phead">
   <div class="wrap">
-    <h1 class="display-2">From the enclosure to the last blanking plug</h1>
-    <p class="lead">Five product groups cover the electrical installation in a hazardous area: enclosure, cable entry, connection, control and sensing.</p>
+    <h1 class="display-2" data-lines>From the enclosure to the last blanking plug.</h1>
+    <p class="lead" data-reveal style="--i:2">Five product groups cover the electrical installation in a hazardous area: enclosure, cable entry, connection, control and sensing.</p>
   </div>
 </section><section class="acc-wrap" aria-label="Product groups">
   <div class="wrap">
-    <div class="acc" data-accordion><article class="acc-item is-open" id="group-enclosures" data-group="enclosures">
-      <div class="ph ph-img" style="--fit:contain;--pos:60%"><img src="assets/products/group-enclosures.webp" alt="Kaysons KJC flameproof enclosures in eight sizes, side by side" loading="lazy" decoding="async"><span class="ph-credit">KJC series, from Kaysons CAD</span></div>
-      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-enclosures"><span class="acc-title">Enclosures</span><span class="acc-count">2 ranges</span></button></h2>
+    <div class="acc" data-accordion data-reveal><article class="acc-item is-open" id="group-enclosures" data-group="enclosures">
+      <div class="ph ph-img"><picture><source media="(max-width: 899px)" srcset="assets/products/sheet-enclosure.webp"><img src="assets/products/group-enclosures.webp" alt="Kaysons flameproof enclosure with operators and lamps fitted in the cover" loading="lazy" decoding="async"></picture></div>
+      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="true" aria-controls="acc-enclosures"><span class="acc-num">01</span><span class="acc-title">Enclosures</span><span class="acc-count">2 ranges</span></button></h2>
       <div class="acc-body" id="acc-enclosures">
         <div class="acc-body-in">
           <p class="acc-lead">Flameproof and increased-safety housings, from junction boxes to complete control stations.</p>
-          <ul class="acc-ranges"><li><a href="#ex-d-enclosures"><span>Flameproof enclosures Ex&nbsp;d</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#ex-e-enclosures"><span>Increased-safety enclosures Ex&nbsp;e</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
+          <ul class="acc-ranges"><li><a href="#ex-d-enclosures" data-cursor="Open"><span>Flameproof enclosures Ex&nbsp;d</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#ex-e-enclosures" data-cursor="Open"><span>Increased-safety enclosures Ex&nbsp;e</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
         </div>
       </div>
     </article><article class="acc-item" id="group-cable-glands-accessories" data-group="cable-glands-accessories">
-      <div class="ph ph-img"><img src="assets/products/group-gland.webp" alt="Illustration of a cable gland taken apart along the cable" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
-      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-cable-glands-accessories"><span class="acc-title">Cable glands and accessories</span><span class="acc-count">7 ranges</span></button></h2>
+      <div class="ph ph-img"><picture><source media="(max-width: 899px)" srcset="assets/products/sheet-gland.webp"><img src="assets/products/group-gland.webp" alt="Cable gland taken apart along the cable" loading="lazy" decoding="async"></picture></div>
+      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-cable-glands-accessories"><span class="acc-num">02</span><span class="acc-title">Cable glands and accessories</span><span class="acc-count">7 ranges</span></button></h2>
       <div class="acc-body" id="acc-cable-glands-accessories">
         <div class="acc-body-in">
           <p class="acc-lead">Everything that completes a cable entry: glands, adaptors, reducers, elbows and plugs.</p>
-          <ul class="acc-ranges"><li><a href="#cable-glands"><span>Cable glands</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#nipples-couplings"><span>Nipples and couplings</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#reducers-sockets"><span>Reducers and sockets</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#y-t-adaptors"><span>Y and T adaptors</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#elbows"><span>Elbows</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#blanking-plugs"><span>Blanking plugs</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#breather-plugs"><span>Breather plugs</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
+          <ul class="acc-ranges"><li><a href="#cable-glands" data-cursor="Open"><span>Cable glands</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#nipples-couplings" data-cursor="Open"><span>Nipples and couplings</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#reducers-sockets" data-cursor="Open"><span>Reducers and sockets</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#y-t-adaptors" data-cursor="Open"><span>Y and T adaptors</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#elbows" data-cursor="Open"><span>Elbows</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#blanking-plugs" data-cursor="Open"><span>Blanking plugs</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li><li><a href="#breather-plugs" data-cursor="Open"><span>Breather plugs</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
         </div>
       </div>
     </article><article class="acc-item" id="group-plugs-sockets" data-group="plugs-sockets">
-      <div class="ph ph-img"><img src="assets/products/group-plug.webp" alt="Illustration of a plug withdrawn from its socket" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
-      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-plugs-sockets"><span class="acc-title">Plugs and sockets</span><span class="acc-count">1 range</span></button></h2>
+      <div class="ph ph-img"><picture><source media="(max-width: 899px)" srcset="assets/products/sheet-plug.webp"><img src="assets/products/group-plug.webp" alt="Plug withdrawn from its socket" loading="lazy" decoding="async"></picture></div>
+      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-plugs-sockets"><span class="acc-num">03</span><span class="acc-title">Plugs and sockets</span><span class="acc-count">1 range</span></button></h2>
       <div class="acc-body" id="acc-plugs-sockets">
         <div class="acc-body-in">
           <p class="acc-lead">Power connections for portable and maintenance equipment in the hazardous area.</p>
-          <ul class="acc-ranges"><li><a href="#plugs-and-sockets"><span>Plugs and sockets</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
+          <ul class="acc-ranges"><li><a href="#plugs-and-sockets" data-cursor="Open"><span>Plugs and sockets</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
         </div>
       </div>
     </article><article class="acc-item" id="group-cover-mounting-accessories" data-group="cover-mounting-accessories">
-      <div class="ph ph-img"><img src="assets/products/group-operators.webp" alt="Illustration of an indicator lamp, a push button, a selector switch and an emergency stop on a cover" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
-      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-cover-mounting-accessories"><span class="acc-title">Cover mounting accessories</span><span class="acc-count">1 range</span></button></h2>
+      <div class="ph ph-img"><picture><source media="(max-width: 899px)" srcset="assets/products/sheet-operators.webp"><img src="assets/products/group-operators.webp" alt="Indicator lamp, a push button, a selector switch and an emergency stop on a cover" loading="lazy" decoding="async"></picture></div>
+      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-cover-mounting-accessories"><span class="acc-num">04</span><span class="acc-title">Cover mounting accessories</span><span class="acc-count">1 range</span></button></h2>
       <div class="acc-body" id="acc-cover-mounting-accessories">
         <div class="acc-body-in">
           <p class="acc-lead">The operators and lamps that turn an enclosure into a control station.</p>
-          <ul class="acc-ranges"><li><a href="#cover-mounted-devices"><span>Cover mounting accessories</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
+          <ul class="acc-ranges"><li><a href="#cover-mounted-devices" data-cursor="Open"><span>Cover mounting accessories</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
         </div>
       </div>
     </article><article class="acc-item" id="group-sensor-heads" data-group="sensor-heads">
-      <div class="ph ph-img"><img src="assets/products/group-head.webp" alt="Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries" loading="lazy" decoding="async"><span class="ph-credit">Type B head, from Kaysons CAD</span></div>
-      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-sensor-heads"><span class="acc-title">Sensor and connector heads</span><span class="acc-count">1 range</span></button></h2>
+      <div class="ph ph-img"><picture><source media="(max-width: 899px)" srcset="assets/products/sheet-head.webp"><img src="assets/products/group-head.webp" alt="Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries" loading="lazy" decoding="async"></picture></div>
+      <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="false" aria-controls="acc-sensor-heads"><span class="acc-num">05</span><span class="acc-title">Sensor and connector heads</span><span class="acc-count">1 range</span></button></h2>
       <div class="acc-body" id="acc-sensor-heads">
         <div class="acc-body-in">
           <p class="acc-lead">Termination heads for temperature sensors and heating elements.</p>
-          <ul class="acc-ranges"><li><a href="#connection-heads"><span>Sensor and connector heads</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
+          <ul class="acc-ranges"><li><a href="#connection-heads" data-cursor="Open"><span>Sensor and connector heads</span><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M10 4v12M4 10h12"/></svg></a></li></ul>
         </div>
       </div>
     </article></div>
-    <p class="acc-note">Select a group, then a range, for its description.</p>
-    <dl class="scope">
+    <p class="acc-note">Select a group, then a range, for its highlights and technical data.</p>
+    <dl class="scope" data-reveal>
       <div><dt>Types of protection</dt><dd>Ex&nbsp;d, Ex&nbsp;e, Ex&nbsp;t</dd></div>
       <div><dt>Equipment groups</dt><dd>I, IIA, IIB, IIC, IIIC</dd></div>
       <div><dt>Hazardous areas</dt><dd>Zones 1, 2, 21, 22</dd></div>
       <div><dt>Entry threads</dt><dd>Metric and NPT</dd></div>
     </dl>
+    <p class="fields"><span>Fields of application</span>Oil and gas, refineries, petrochemicals, chemicals, pharmaceuticals, mining, power and the process industries.</p>
   </div>
 </section>
 <div class="sheet" id="ex-d-enclosures" role="dialog" aria-modal="true" aria-labelledby="t-ex-d-enclosures">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
-    <div class="ph ph-img"><img src="assets/products/kjc-enclosure-wide.webp" alt="Kaysons KJC flameproof enclosure, cover bolted to the body" loading="lazy" decoding="async"></div>
+    <div class="ph ph-img"><img src="assets/products/sheet-enclosure.webp" alt="Kaysons flameproof enclosure, cover bolted to the body" loading="lazy" decoding="async"></div>
     <div class="sheet-body">
       <p class="label">Enclosures</p>
       <h2 id="t-ex-d-enclosures">Flameproof enclosures Ex&nbsp;d</h2>
-      <p class="sheet-lead">Cast and fabricated enclosures for junction boxes, control stations, motor starters and instrument housings. Body and cover are machined to form the flameproof joint, and cable entries are threaded directly into the enclosure wall.</p>
-      <ul class="feat"><li>Aluminium alloy or stainless steel</li><li>Viewing windows and hinged covers</li><li>Push buttons, switches and lamps fitted in the cover</li></ul>
+      <p class="sheet-lead">Cast and fabricated enclosures for junction boxes, control stations, motor starters and instrument housings.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Aluminium alloy or stainless steel</li><li>Bolted cover, hinged on request, with or without viewing window</li><li>Push buttons, switches and lamps fitted in the cover</li><li>Cable entries threaded into the wall, metric or NPT</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Body and cover are machined to form the flameproof joint, and cable entries are threaded directly into the enclosure wall.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Type of protection</dt><dd>Flameproof enclosure, Ex&nbsp;d</dd></div><div><dt>Equipment groups</dt><dd>I, IIA, IIB, IIC</dd></div><div><dt>Hazardous areas</dt><dd>Zones 1 and 2</dd></div><div><dt>Construction</dt><dd>Cast or fabricated</dd></div><div><dt>Material</dt><dd>Aluminium alloy or stainless steel</dd></div><div><dt>Cable entries</dt><dd>Metric or NPT, threaded into the enclosure wall</dd></div><div><dt>Finish</dt><dd>Powder coated or painted, colour to requirement</dd></div><div><dt>Certificate</dt><dd>Supplied with the offer for the selected model</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Flameproof enclosures Ex d">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Flameproof enclosures Ex d">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="ex-e-enclosures" role="dialog" aria-modal="true" aria-labelledby="t-ex-e-enclosures">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Enclosures</p>
       <h2 id="t-ex-e-enclosures">Increased-safety enclosures Ex&nbsp;e</h2>
-      <p class="sheet-lead">Terminal and junction enclosures, supplied empty or fitted with terminals. For circuits that do not arc or spark in normal service. The cover seals to the body with a gasket.</p>
-      <ul class="feat"><li>Empty enclosures and terminal boxes</li><li>Terminal quantity and size set by the application</li></ul>
+      <p class="sheet-lead">Terminal and junction enclosures, supplied empty or fitted with terminals.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Empty enclosure or complete terminal box</li><li>Terminal quantity and size set by the application</li><li>Cover sealed to the body with a gasket</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">For circuits that do not arc or spark in normal service. The cover seals to the body with a gasket.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Type of protection</dt><dd>Increased safety, Ex&nbsp;e</dd></div><div><dt>Hazardous areas</dt><dd>Zones 1 and 2</dd></div><div><dt>Versions</dt><dd>Empty enclosure, terminal box</dd></div><div><dt>Cover seal</dt><dd>Gasket</dd></div><div><dt>Terminals</dt><dd>Quantity and size to the application</dd></div><div><dt>Certificate</dt><dd>Supplied with the offer for the selected model</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Increased-safety enclosures Ex e">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Increased-safety enclosures Ex e">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="cable-glands" role="dialog" aria-modal="true" aria-labelledby="t-cable-glands">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
-    <div class="ph ph-img"><img src="assets/products/group-gland.webp" alt="Illustration of a cable gland taken apart along the cable" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
+    <div class="ph ph-img"><img src="assets/products/sheet-gland.webp" alt="Cable gland taken apart along the cable" loading="lazy" decoding="async"></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-cable-glands">Cable glands</h2>
-      <p class="sheet-lead">Glands for armoured and unarmoured cables. A gland retains the cable, seals on its sheath and carries the type of protection of the enclosure through the entry.</p>
-      <ul class="feat"><li>Double compression: sealed on the inner and the outer sheath</li><li>Selected by cable diameter</li></ul>
+      <p class="sheet-lead">Glands for armoured and unarmoured cables.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>For armoured and unarmoured cables</li><li>Double compression: sealed on the inner and the outer sheath</li><li>Selected by cable diameter</li><li>Metric and NPT entry threads</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">A gland retains the cable, seals on its sheath and carries the type of protection of the enclosure through the entry.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Cable types</dt><dd>Armoured and unarmoured</dd></div><div><dt>Sealing</dt><dd>Double compression, inner and outer sheath</dd></div><div><dt>Entry threads</dt><dd>Metric and NPT</dd></div><div><dt>Selection</dt><dd>By cable diameter</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Cable glands">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Cable glands">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="nipples-couplings" role="dialog" aria-modal="true" aria-labelledby="t-nipples-couplings">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-nipples-couplings">Nipples and couplings</h2>
-      <p class="sheet-lead">Threaded connectors that join two entries or two enclosures. A nipple carries a male thread at each end; a coupling carries female threads.</p>
-      <ul class="feat"><li>Male and female combinations</li><li>Equal and unequal sizes</li></ul>
+      <p class="sheet-lead">Threaded connectors that join two entries or two enclosures.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Male and female combinations</li><li>Equal and unequal sizes</li><li>Metric and NPT threads</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">A nipple carries a male thread at each end; a coupling carries female threads.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Joins two entries or two enclosures</dd></div><div><dt>Forms</dt><dd>Nipple (male to male), coupling (female to female)</dd></div><div><dt>Sizes</dt><dd>Equal and unequal</dd></div><div><dt>Threads</dt><dd>Metric and NPT</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Nipples and couplings">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Nipples and couplings">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="reducers-sockets" role="dialog" aria-modal="true" aria-labelledby="t-reducers-sockets">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-reducers-sockets">Reducers and sockets</h2>
-      <p class="sheet-lead">Adaptors between thread sizes and thread forms. They match a gland or conduit to an entry of a different size, or convert one thread form to another.</p>
+      <p class="sheet-lead">Adaptors between thread sizes and thread forms.</p>
+      <h3 class="sheet-h">Highlights</h3>
       <ul class="feat"><li>Reducing and enlarging</li><li>Conversion between metric and NPT</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">They match a gland or conduit to an entry of a different size, or convert one thread form to another.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Adapts thread size or thread form</dd></div><div><dt>Forms</dt><dd>Reducer, enlarger, socket</dd></div><div><dt>Threads</dt><dd>Metric and NPT, and between the two</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Reducers and sockets">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Reducers and sockets">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="y-t-adaptors" role="dialog" aria-modal="true" aria-labelledby="t-y-t-adaptors">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-y-t-adaptors">Y and T adaptors</h2>
-      <p class="sheet-lead">Branch adaptors that bring two cables into one entry. Used where a device has a single entry, or an enclosure has fewer entries than the installation needs.</p>
-      <ul class="feat"><li>Right-angle T form</li><li>Acute-angle Y form for easier cable routing</li></ul>
+      <p class="sheet-lead">Branch adaptors that bring two cables into one entry.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Right-angle T form</li><li>Acute-angle Y form for easier cable routing</li><li>Two cables into one entry</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Used where a device has a single entry, or an enclosure has fewer entries than the installation needs.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Brings two cables into one entry</dd></div><div><dt>Forms</dt><dd>T (right angle), Y (acute angle)</dd></div><div><dt>Threads</dt><dd>Metric and NPT</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Y and T adaptors">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Y and T adaptors">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="elbows" role="dialog" aria-modal="true" aria-labelledby="t-elbows">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-elbows">Elbows</h2>
-      <p class="sheet-lead">Right-angle fittings for cable entries and conduit. Fitted where a straight gland would foul adjacent equipment, or where the cable runs parallel to the enclosure wall.</p>
+      <p class="sheet-lead">Right-angle fittings for cable entries and conduit.</p>
+      <h3 class="sheet-h">Highlights</h3>
       <ul class="feat"><li>90° change of direction</li><li>Male-to-female and female-to-female forms</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Fitted where a straight gland would foul adjacent equipment, or where the cable runs parallel to the enclosure wall.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Turns a cable entry or conduit through 90°</dd></div><div><dt>Forms</dt><dd>Male to female, female to female</dd></div><div><dt>Threads</dt><dd>Metric and NPT</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Elbows">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Elbows">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="blanking-plugs" role="dialog" aria-modal="true" aria-labelledby="t-blanking-plugs">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-blanking-plugs">Blanking plugs</h2>
-      <p class="sheet-lead">Plugs that close the unused entries of an enclosure. An unused entry is closed with a plug that maintains the type of protection of the enclosure.</p>
-      <ul class="feat"><li>Fitted and removed only with a tool</li></ul>
+      <p class="sheet-lead">Plugs that close the unused entries of an enclosure.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Closes an unused entry</li><li>Maintains the type of protection of the enclosure</li><li>Fitted and removed only with a tool</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">An unused entry is closed with a plug that maintains the type of protection of the enclosure.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Closes an unused entry</dd></div><div><dt>Removal</dt><dd>With a tool only</dd></div><div><dt>Threads</dt><dd>Metric and NPT</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Blanking plugs">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Blanking plugs">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="breather-plugs" role="dialog" aria-modal="true" aria-labelledby="t-breather-plugs">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
     <div class="ph"><span class="ph-label">Product photograph</span></div>
     <div class="sheet-body">
       <p class="label">Cable glands and accessories</p>
       <h2 id="t-breather-plugs">Breather plugs</h2>
-      <p class="sheet-lead">Breather and drain plugs that relieve condensation. Changes of temperature draw moist air into an enclosure. The plug equalises the pressure and, at the lowest point, drains the water.</p>
-      <ul class="feat"><li>Breathing and draining in one device</li></ul>
+      <p class="sheet-lead">Breather and drain plugs that relieve condensation.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Breathing and draining in one device</li><li>Equalises pressure inside the enclosure</li><li>Fitted at the lowest point to drain condensate</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Changes of temperature draw moist air into an enclosure. The plug equalises the pressure and, at the lowest point, drains the water.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Function</dt><dd>Breathing and draining</dd></div><div><dt>Position</dt><dd>Lowest point of the enclosure for draining</dd></div><div><dt>Threads</dt><dd>Metric and NPT</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Breather plugs">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Breather plugs">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="plugs-and-sockets" role="dialog" aria-modal="true" aria-labelledby="t-plugs-and-sockets">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
-    <div class="ph ph-img"><img src="assets/products/group-plug.webp" alt="Illustration of a plug withdrawn from its socket" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
+    <div class="ph ph-img"><img src="assets/products/sheet-plug.webp" alt="Plug withdrawn from its socket" loading="lazy" decoding="async"></div>
     <div class="sheet-body">
       <p class="label">Plugs and sockets</p>
       <h2 id="t-plugs-and-sockets">Plugs and sockets</h2>
-      <p class="sheet-lead">Plug, socket and switch-socket assemblies for portable and maintenance equipment. Switch-socket arrangements isolate the contacts before the plug is inserted or withdrawn.</p>
-      <ul class="feat"><li>Wall-mounted sockets with matching plugs</li><li>Current rating and number of poles to requirement</li></ul>
+      <p class="sheet-lead">Plug, socket and switch-socket assemblies for portable and maintenance equipment.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Wall-mounted sockets with matching plugs</li><li>Switch-socket versions isolate the contacts first</li><li>Current rating and number of poles to requirement</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Switch-socket arrangements isolate the contacts before the plug is inserted or withdrawn.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Versions</dt><dd>Plug and socket, switch-socket</dd></div><div><dt>Mounting</dt><dd>Wall-mounted socket</dd></div><div><dt>Rating</dt><dd>Current and number of poles to requirement</dd></div><div><dt>Certificate</dt><dd>Supplied with the offer for the selected model</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Plugs and sockets">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Plugs and sockets">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="cover-mounted-devices" role="dialog" aria-modal="true" aria-labelledby="t-cover-mounted-devices">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
-    <div class="ph ph-img"><img src="assets/products/group-operators.webp" alt="Illustration of operators and lamps on a cover" loading="lazy" decoding="async"><span class="ph-credit">Illustration</span></div>
+    <div class="ph ph-img"><img src="assets/products/sheet-operators.webp" alt="Operators and lamps on a cover" loading="lazy" decoding="async"></div>
     <div class="sheet-body">
       <p class="label">Cover mounting accessories</p>
       <h2 id="t-cover-mounted-devices">Cover mounting accessories</h2>
-      <p class="sheet-lead">Push buttons, selector switches and indicating lamps fitted through an enclosure cover. Each device passes through the cover on a joint that maintains the type of protection, and acts on a contact block or lamp unit inside.</p>
-      <ul class="feat"><li>Push buttons and selector switches</li><li>Indicating lamps</li></ul>
+      <p class="sheet-lead">Push buttons, selector switches and indicating lamps fitted through an enclosure cover.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>Push buttons and selector switches</li><li>Indicating lamps</li><li>Fitted through the cover on a joint that maintains the type of protection</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">Each device passes through the cover on a joint that maintains the type of protection, and acts on a contact block or lamp unit inside.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Devices</dt><dd>Push button, selector switch, indicating lamp</dd></div><div><dt>Mounting</dt><dd>Through the enclosure cover</dd></div><div><dt>Inside the enclosure</dt><dd>Contact block or lamp unit</dd></div><div><dt>Certificate</dt><dd>Supplied with the offer for the selected model</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Cover mounting accessories">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Cover mounting accessories">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div><div class="sheet" id="connection-heads" role="dialog" aria-modal="true" aria-labelledby="t-connection-heads">
-  <a class="scrim" href="#_" tabindex="-1" aria-label="Close"></a>
+  <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 5l10 10M15 5L5 15"/></svg></a>
-    <div class="ph ph-img"><img src="assets/products/group-head.webp" alt="Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries" loading="lazy" decoding="async"><span class="ph-credit">Type B head, from Kaysons CAD</span></div>
+    <div class="ph ph-img"><img src="assets/products/sheet-head.webp" alt="Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries" loading="lazy" decoding="async"></div>
     <div class="sheet-body">
       <p class="label">Sensor and connector heads</p>
       <h2 id="t-connection-heads">Sensor and connector heads</h2>
-      <p class="sheet-lead">Connection heads for resistance thermometers, thermocouples and heaters. The head houses the terminal block at the end of a sensor or heating element and provides the cable entry.</p>
-      <ul class="feat"><li>RTD, thermocouple and heater terminations</li><li>Multipurpose heads for general terminations</li></ul>
+      <p class="sheet-lead">Connection heads for resistance thermometers, thermocouples and heaters.</p>
+      <h3 class="sheet-h">Highlights</h3>
+      <ul class="feat"><li>RTD, thermocouple and heater terminations</li><li>Screw cover with seal ring</li><li>Two side cable entries and a bottom entry for the sensor</li><li>Multipurpose heads for general terminations</li></ul>
+      <h3 class="sheet-h">Description</h3>
+      <p class="sheet-text">The head houses the terminal block at the end of a sensor or heating element and provides the cable entry.</p>
+      <h3 class="sheet-h">Technical data</h3>
+      <dl class="tdata"><div><dt>Terminations</dt><dd>RTD, thermocouple, heater, general</dd></div><div><dt>Cover</dt><dd>Screw cover with seal ring</dd></div><div><dt>Entries</dt><dd>Two side cable entries, one bottom entry for the sensor</dd></div><div><dt>Entry threads</dt><dd>Metric and NPT</dd></div><div><dt>Certificate</dt><dd>Supplied with the offer for the selected model</dd></div></dl>
       
-      <p class="sheet-actions"><a class="btn" href="contact.html" data-enquire="Sensor and connector heads">Enquire about this range</a></p>
+      <p class="sheet-actions"><a class="btn btn-light" href="contact.html" data-enquire="Sensor and connector heads">Enquire about this range <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a><a class="btn btn-ghost" href="assets/docs/Kaysons-Customer-Requirements-Form.pdf" download>Requirements form (PDF)</a></p>
     </div>
   </div>
 </div>
 </main>
 <footer class="ftr">
   <div class="wrap ftr-cta">
-    <h2 class="display-2">Not sure which range fits?</h2>
-    <a class="btn btn-light" href="contact.html">Ask the sales office</a>
+    <h2 class="display-2" data-lines>Not sure which range fits?</h2>
+    <a class="btn btn-light" href="contact.html" data-reveal>Ask the sales office <svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M3 10h14M11 4l6 6-6 6"/></svg></a>
   </div>
   <div class="wrap ftr-grid">
     <div>
@@ -291,7 +355,7 @@
   </div>
   <div class="wrap ftr-base">
     <span>© 2026 Kaysons Techno Equipments Private Limited</span>
-    <span class="ftr-live"><i class="lamp lamp-live" aria-hidden="true"></i>Works time <b data-clock>--:--</b> IST</span>
+    <span class="ftr-live"><i></i>Works time <b data-clock>--:--</b> IST</span>
     <div><a href="legal.html#privacy">Privacy</a><a href="legal.html#terms">Terms</a><button type="button" data-manage-consent hidden>Analytics preference</button></div>
   </div>
 </footer>

@@ -48,7 +48,7 @@
     lastT = now;
     /* real frame time, smoothed; long gaps (a hidden tab) are not counted */
     if (elapsed < 250) state.ms = lerp(state.ms, elapsed, 0.06);
-    state.slow = state.slow ? state.ms > 22 : state.ms > 31;
+    state.slow = state.slow ? state.ms > 30 : state.ms > 40;
     state.t = now / 1000;
     state.y = window.scrollY;
     const changed = dirty || state.y !== lastY;
@@ -65,7 +65,8 @@
 
   /* ---- First screen: wait for the opening curtain on the first page of a visit ---- */
   const introActive = !root.classList.contains("seen") && !reduce;
-  const readyDelay = introActive ? 1000 : 60;
+  const arriving = root.classList.contains("arriving") && !reduce;
+  const readyDelay = introActive ? 1000 : arriving ? 280 : 60;
   safe("entrance", () => {
     $$(".ln").forEach((line, i) => line.style.setProperty("--i", i));
     setTimeout(() => root.classList.add("is-ready"), readyDelay);
@@ -75,7 +76,7 @@
   safe("reveal", () => {
     $$("[data-stagger]").forEach((group) =>
       Array.from(group.children).forEach((child, i) => {
-        if (!child.hasAttribute("data-reveal")) child.setAttribute("data-reveal", "");
+        if (!child.hasAttribute("data-reveal") && !child.hasAttribute("data-lines")) child.setAttribute("data-reveal", "");
         child.style.setProperty("--i", i % 6);
       }));
     const reveals = $$("[data-reveal]");
@@ -87,11 +88,192 @@
         io.unobserve(entry.target);
       });
     }, { rootMargin: "0px 0px -7% 0px", threshold: 0.06 });
-    setTimeout(() => reveals.forEach((el) => io.observe(el)), introActive ? readyDelay - 150 : 0);
+    setTimeout(() => reveals.forEach((el) => io.observe(el)), introActive || arriving ? readyDelay - 150 : 0);
   });
 
-  /* ---- Scrolling is the browser's own. Links within a page glide and stop clear of the header (see scroll-padding-top). ---- */
-  const glideTo = (y) => window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+  /* ---- Headings rise line by line out of a mask. The heading is split only for the movement and is plain text again after it ---- */
+  safe("headings", () => {
+    const heads = $$("[data-lines]");
+    const plain = (el) => { if (el._text != null) { el.textContent = el._text; el._text = null; } el.classList.add("is-split", "is-in"); };
+    if (reduce || !("IntersectionObserver" in window)) { heads.forEach(plain); return; }
+    const split = (el) => {
+      const text = el.textContent.trim(), words = text.split(/\s+/);
+      el.textContent = "";
+      const spans = words.map((w, i) => { const s = doc.createElement("span"); s.textContent = w; if (i) el.append(" "); el.append(s); return s; });
+      const lines = []; let top = null;
+      spans.forEach((s, i) => { if (top === null || Math.abs(s.offsetTop - top) > 4) { lines.push([]); top = s.offsetTop; } lines[lines.length - 1].push(words[i]); });
+      el.textContent = "";
+      lines.forEach((l, i) => {
+        const m = doc.createElement("span"), s = doc.createElement("span");
+        m.className = "hl"; s.style.setProperty("--l", i); s.textContent = l.join(" ");
+        if (i) el.append(" ");
+        m.append(s); el.append(m);
+      });
+      el._text = text; el.classList.add("is-split");
+    };
+    const io = new IntersectionObserver((entries) => entries.forEach((en) => {
+      if (!en.isIntersecting) return;
+      io.unobserve(en.target);
+      const el = en.target;
+      void el.offsetWidth;
+      el.classList.add("is-in");
+      setTimeout(() => plain(el), 1700);
+    }), { rootMargin: "0px 0px -8% 0px", threshold: 0.1 });
+    let done = false;
+    const go = () => { if (done) return; done = true; heads.forEach((el) => { try { split(el); io.observe(el); } catch (_) { plain(el); } }); };
+    setTimeout(() => {
+      if (doc.fonts && doc.fonts.ready) doc.fonts.ready.then(go);
+      setTimeout(go, 900);
+    }, Math.max(0, readyDelay - 60));
+    window.addEventListener("resize", () => { if (done) heads.forEach((el) => { if (el._text != null) { io.unobserve(el); plain(el); } }); });
+  });
+
+  /* ---- The header steps aside while reading down and returns as soon as the page moves up ---- */
+  safe("header", () => {
+    const hdr = $(".hdr");
+    if (!hdr) return;
+    let mark = window.scrollY, away = false;
+    onFrame(({ y, vh }) => {
+      if (y > mark) { if (!away && y > vh * 0.4 && y - mark > 60) away = true; if (away) mark = y; }
+      else if (y < mark) { if (away && mark - y > 10) away = false; if (!away) mark = y; }
+      if (y < vh * 0.4) away = false;
+      const hide = away && !menuOpen() && !hdr.contains(doc.activeElement);
+      if (hide !== hdr._away) { hdr._away = hide; root.classList.toggle("hdr-away", hide); }
+    });
+  });
+
+  /* ---- From page to page: a dark sheet with a red edge rises, the next page opens as it leaves. The header stays put ---- */
+  safe("page change", () => {
+    if (arriving) setTimeout(() => root.classList.remove("arriving"), 1100);
+    window.addEventListener("pageshow", (ev) => { if (ev.persisted) root.classList.remove("leaving", "menu-open"); });
+    if (reduce) return;
+    const goes = (a) => {
+      if (!a || a.target || a.hasAttribute("download") || a.protocol !== location.protocol || a.host !== location.host) return false;
+      const file = (p) => p.replace(/\/$/, "/index.html");
+      return /\.html$/.test(file(a.pathname)) && file(a.pathname) !== file(location.pathname);
+    };
+    const fetched = new Set();
+    doc.addEventListener("pointerover", (ev) => {
+      const a = ev.target.closest && ev.target.closest("a[href]");
+      if (!/^http/.test(location.protocol) || !goes(a) || fetched.has(a.pathname)) return;
+      fetched.add(a.pathname);
+      const l = doc.createElement("link"); l.rel = "prefetch"; l.href = a.pathname; doc.head.append(l);
+    }, { passive: true });
+    doc.addEventListener("click", (ev) => {
+      if (ev.defaultPrevented || ev.button || ev.metaKey || ev.ctrlKey || ev.shiftKey || ev.altKey) return;
+      const a = ev.target.closest("a[href]");
+      if (!goes(a) || root.classList.contains("leaving")) return;
+      ev.preventDefault();
+      session.set("k-nav", "1");
+      root.classList.remove("arriving");
+      root.classList.add("leaving");
+      setTimeout(() => { location.href = a.href; }, 440);
+      setTimeout(() => root.classList.remove("leaving"), 4000);          /* the next page never came: give this one back */
+    });
+  });
+
+  /* ---- Scroll-linked details: progress line, parallax, drawn rule ---- */
+  safe("scroll details", () => {
+    const progress = $(".progress");
+    const parallax = reduce ? [] : $$("[data-parallax]");
+    const draws = $$("[data-draw]");
+    onFrame(({ y, vh }) => {
+      const max = Math.max(1, root.scrollHeight - vh);
+      if (progress) progress.style.transform = `scaleX(${clamp(y / max, 0, 1)})`;
+      parallax.forEach((el) => {
+        const r = el.parentElement.getBoundingClientRect();
+        if (r.bottom < -100 || r.top > vh + 100) return;
+        const offset = (r.top + r.height / 2 - vh / 2) / vh;
+        el.style.transform = `translate3d(0, ${(offset * -Number(el.dataset.parallax || 6)).toFixed(2)}%, 0)`;
+      });
+      draws.forEach((el) => {
+        const r = el.getBoundingClientRect();
+        el.style.setProperty("--p", reduce ? 1 : clamp((vh * 0.9 - r.top) / (vh * 0.55), 0, 1).toFixed(3));
+      });
+    });
+  });
+
+  /* ---- Smooth scrolling for notched mouse wheels.
+          Touch, trackpads and free-spinning wheels already scroll smoothly and stay native;
+          so does everything when this device is not holding a steady frame rate. ---- */
+  let glideTo = (y) => window.scrollTo({ top: y, behavior: reduce ? "auto" : "smooth" });
+  const smooth = fine && !reduce;
+  safe("smooth scroll", () => {
+    if (!smooth) return;
+    let target = window.scrollY, current = window.scrollY, raf = 0, last = 0;
+    const maxScroll = () => Math.max(0, root.scrollHeight - window.innerHeight);
+    const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; target = current = window.scrollY; };
+    const step = (t) => {
+      const dt = Math.min(0.05, (t - last) / 1000 || 0.016);
+      last = t;
+      current += (target - current) * (1 - Math.exp(-dt * 7.5));
+      if (Math.abs(target - current) < 0.4) { current = target; raf = 0; }
+      window.scrollTo(0, current);
+      if (raf) raf = requestAnimationFrame(step);
+    };
+    const apply = () => root.classList.toggle("smooth-js", !state.slow);
+    glideTo = (y) => {
+      apply();
+      if (state.slow) { stop(); window.scrollTo({ top: y, behavior: "smooth" }); return; }
+      target = clamp(y, 0, maxScroll());
+      if (!raf) { current = window.scrollY; last = performance.now(); raf = requestAnimationFrame(step); }
+    };
+    const scrollsItself = (node) => {
+      for (let el = node; el && el !== doc.body && el.nodeType === 1; el = el.parentElement) {
+        const o = getComputedStyle(el).overflowY;
+        if ((o === "auto" || o === "scroll") && el.scrollHeight > el.clientHeight + 1) return true;
+      }
+      return false;
+    };
+    /* a notched wheel reports whole clicks (multiples of 120); trackpads report small arbitrary amounts */
+    const notched = (event) => event.deltaMode === 1 ||
+      (typeof event.wheelDeltaY === "number" && event.wheelDeltaY !== 0 && Math.abs(event.wheelDeltaY) % 120 === 0);
+    let lastWheel = 0, gestureNotched = false;
+    apply();
+    window.addEventListener("wheel", (event) => {
+      if (event.ctrlKey || event.metaKey || sheetOpen() || menuOpen()) return;
+      if (Math.abs(event.deltaX) > Math.abs(event.deltaY)) return;
+      if (event.timeStamp - lastWheel > 220) gestureNotched = notched(event);
+      lastWheel = event.timeStamp;
+      apply();
+      if (!gestureNotched || state.slow) { if (raf) stop(); return; }
+      if (scrollsItself(event.target)) return;
+      event.preventDefault();
+      const lines = event.deltaMode === 1 ? 36 : event.deltaMode === 2 ? window.innerHeight : 1;
+      /* on a tall window one click covers a little more ground, so chapters take the same number of clicks */
+      const gain = clamp(window.innerHeight / 820, 1, 1.7);
+      glideTo((raf ? target : window.scrollY) + event.deltaY * lines * gain);
+    }, { passive: false });
+    window.addEventListener("scroll", () => { if (!raf) { target = current = window.scrollY; } }, { passive: true });
+    /* dragging the scrollbar or using the keyboard takes over at once */
+    window.addEventListener("pointerdown", (event) => { if (raf && event.clientX >= root.clientWidth) stop(); }, { passive: true });
+    window.addEventListener("keydown", (event) => {
+      if (raf && ["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) stop();
+    });
+    doc.addEventListener("click", (event) => {
+      const link = event.target.closest('a[href^="#"]');
+      if (!link) return;
+      const el = doc.getElementById(link.getAttribute("href").slice(1));
+      if (!el || el.classList.contains("sheet")) return;
+      event.preventDefault();
+      const y = el.getBoundingClientRect().top + window.scrollY - (el.querySelector(".ch-pin") ? 0 : headerHeight());
+      stop(); tween(clamp(y, 0, maxScroll()));
+      if (window.history && history.replaceState) history.replaceState(null, "", "#" + el.id);
+    });
+    /* links within a page: one movement that starts and ends gently, however far it goes; any input takes over */
+    let tw = 0;
+    const tween = (to) => {
+      const from = window.scrollY, t0 = performance.now(), ms = clamp(500 + Math.abs(to - from) * 0.28, 600, 1500);
+      root.classList.add("smooth-js"); cancelAnimationFrame(tw);
+      const run = (now) => {
+        const k = clamp((now - t0) / ms, 0, 1), e = k < 0.5 ? 4 * k * k * k : 1 - Math.pow(-2 * k + 2, 3) / 2;
+        window.scrollTo(0, from + (to - from) * e);
+        tw = k < 1 ? requestAnimationFrame(run) : 0;
+      };
+      tw = requestAnimationFrame(run);
+    };
+    ["wheel", "pointerdown", "keydown", "touchstart"].forEach((t) => window.addEventListener(t, () => { cancelAnimationFrame(tw); tw = 0; }, { passive: true }));
+  });
 
   window.KAYSONS = { $, $$, clamp, lerp, reduce, fine, state, onFrame, safe, readyDelay, unit, headerHeight, glideTo: (y) => glideTo(y) };
 
@@ -113,6 +295,81 @@
     const wide = window.matchMedia("(min-width: 900px)");
     const onWide = () => setMenu(false);
     if (wide.addEventListener) wide.addEventListener("change", onWide); else if (wide.addListener) wide.addListener(onWide);
+  });
+
+  /* ---- Pointer companion, magnetic buttons, ember under the placeholders (mouse only) ---- */
+  safe("pointer", () => {
+    if (!fine || reduce) return;
+    const cursor = $(".cursor");
+    const label = cursor && $("b", cursor);
+    let x = -100, y = -100, cx = -100, cy = -100, magnet = null, seenY = window.scrollY;
+    const describe = (el) => {
+      if (!cursor || !el) return;
+      const tagged = el.closest("[data-cursor]");
+      const text = tagged ? tagged.getAttribute("data-cursor") : "";
+      if (text) label.textContent = text;
+      cursor.classList.toggle("has-label", !!text);
+      if (!cursor._click) { cursor._click = true; doc.addEventListener("click", () => cursor.classList.remove("has-label")); }
+      cursor.classList.toggle("is-link", !text && !!el.closest("a, button, summary, label, select"));
+    };
+    doc.addEventListener("pointermove", (event) => {
+      if (event.pointerType && event.pointerType !== "mouse") return;
+      x = event.clientX; y = event.clientY;
+      const el = event.target instanceof Element ? event.target : null;
+      if (cursor && el) { cursor.classList.add("is-on"); describe(el); }
+      /* magnetic */
+      const m = el && el.closest(".btn, .nav-cta, .menu-btn");
+      if (magnet && magnet !== m) { magnet.style.transform = ""; magnet = null; }
+      if (m) {
+        const r = m.getBoundingClientRect();
+        m.style.transform = `translate3d(${((x - (r.left + r.width / 2)) * 0.22).toFixed(1)}px, ${((y - (r.top + r.height / 2)) * 0.32).toFixed(1)}px, 0)`;
+        magnet = m;
+      }
+      /* cards that light up under the pointer */
+      const spot = el && el.closest("[data-spot]");
+      if (spot) {
+        const r = spot.getBoundingClientRect();
+        spot.style.setProperty("--mx", (x - r.left).toFixed(0) + "px");
+        spot.style.setProperty("--my", (y - r.top).toFixed(0) + "px");
+      }
+      /* ember */
+      const link = el && el.closest("a");
+      const ph = (el && el.closest(".ph")) || (link && link.querySelector(":scope > .ph"));
+      if (ph) {
+        const r = ph.getBoundingClientRect();
+        ph.style.setProperty("--mx", (x - r.left).toFixed(0) + "px");
+        ph.style.setProperty("--my", (y - r.top).toFixed(0) + "px");
+      }
+    }, { passive: true });
+    doc.addEventListener("pointerleave", () => cursor && cursor.classList.remove("is-on"));
+    doc.addEventListener("mouseleave", () => cursor && cursor.classList.remove("is-on"));
+    if (cursor) onFrame((st) => {
+      /* the page moved under a still pointer: look again at what is beneath it */
+      if (st.y !== seenY && x >= 0) { seenY = st.y; describe(doc.elementFromPoint(x, y)); }
+      if (Math.abs(cx - x) < 0.05 && Math.abs(cy - y) < 0.05) return;
+      cx = lerp(cx, x, 0.24); cy = lerp(cy, y, 0.24);
+      cursor.style.transform = `translate3d(${cx.toFixed(1)}px, ${cy.toFixed(1)}px, 0)`;
+    }, true);
+  });
+
+  /* ---- Industries line: drifts on its own, and with the scroll ---- */
+  safe("marquee", () => {
+    if (reduce) return;
+    const rows = $$("[data-marquee]").map((el) => ({ el, track: $(".mq-track", el), x: 0, speed: 60 }));
+    if (!rows.length) return;
+    root.classList.add("mq-js");
+    onFrame(({ vy, dt, vh, u }) => {
+      rows.forEach((row) => {
+        const r = row.el.getBoundingClientRect();
+        if (r.bottom < 0 || r.top > vh) return;
+        const half = row.track.scrollWidth / 2;
+        row.speed = lerp(row.speed, 60 * u + clamp(vy, -2600, 2600) * 0.5, 0.08);
+        row.x -= row.speed * dt;
+        if (row.x <= -half) row.x += half;
+        if (row.x > 0) row.x -= half;
+        row.track.style.transform = `translate3d(${row.x.toFixed(1)}px, 0, 0) skewX(${clamp(-vy / 320, -7, 7).toFixed(2)}deg)`;
+      });
+    }, true);
   });
 
   /* ---- Local time at the works ---- */
@@ -321,6 +578,7 @@
     /* steps */
     let current = 0;
     const show = (index, move) => {
+      form.classList.toggle("is-back", index < current);
       current = index;
       steps.forEach((step, i) => step.classList.toggle("is-current", i === index));
       marks.forEach((mark, i) => { mark.classList.toggle("on", i === index); mark.classList.toggle("done", i < index); });

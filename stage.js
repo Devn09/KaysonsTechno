@@ -223,7 +223,7 @@ void main() {
       }
       const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
       /* fit inside the rectangle, using the planned view so that swaying and dragging do not change the size */
-      const iw = opts.local ? cw : window.innerWidth, ih = opts.local ? ch : window.innerHeight, r = S.rect;   /* local: the rectangle is a fraction of the canvas, not of the window */
+      const iw = cw, ih = opts.local ? ch : window.innerHeight, r = S.rect;   /* local: the rectangle is a fraction of the canvas, not of the window */
       const ncx = ((r[0] + r[2]) / 2 * iw) / cw * 2 - 1, ncy = 1 - ((r[1] + r[3]) / 2 * ih) / ch * 2;
       const hw = Math.max(0.02, (r[2] - r[0]) * iw / cw), hh = Math.max(0.02, (r[3] - r[1]) * ih / ch);
       const tanY = Math.tan(11 * DEG), tanX = tanY * cw / ch;
