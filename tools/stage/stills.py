@@ -21,6 +21,7 @@ JOBS = [  # file, W, H, query, background (None = keep transparent), quality
     ("hero/kjc-apart.webp", 1400, 1000, "o=kjc&e=1&yaw=-56&pitch=-13&rect=0.03,0.03,0.97,0.97", None, 84),
     # about page, process steps: shown where the live viewer cannot run
     ("process/design.webp", 1200, 900, "o=kjc&x=1&yaw=-28&pitch=-8&rect=0.05,0.05,0.95,0.95", None, 84),
+    ("process/cast.webp", 1200, 900, "o=kjc&heat=0.27&raw=1&yaw=-30&pitch=-8&rect=0.05,0.05,0.95,0.95", None, 84),
     ("process/finish.webp", 1200, 900, "o=kjc&yaw=38&pitch=-6&rect=0.05,0.05,0.95,0.95", None, 84),
     ("process/test.webp", 1200, 900, "o=kjc&yaw=-8&pitch=-4&rect=0.05,0.05,0.95,0.95", None, 84),
 ]
@@ -28,7 +29,7 @@ def backdrop(W, H, cx, cy):
     y, x = np.mgrid[0:H, 0:W].astype(np.float32)
     d = np.sqrt(((x - cx * W) / (W * 0.52)) ** 2 + ((y - cy * H) / (H * 0.62)) ** 2)
     g = np.clip(1 - d, 0, 1) ** 1.6
-    base = np.array([7, 9, 12], np.float32) + g[..., None] * np.array([30, 37, 50], np.float32)
+    base = np.array([8, 6, 5], np.float32) + g[..., None] * np.array([52, 36, 27], np.float32)
     base += np.random.default_rng(7).normal(0, 0.8, base.shape).astype(np.float32)
     return Image.fromarray(np.clip(base, 0, 255).astype(np.uint8), "RGB")
 async def main(only):

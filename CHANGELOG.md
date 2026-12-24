@@ -1,3 +1,14 @@
+# Version 11 — 23 December 2026
+
+Requested: forget the skills and references used before, start from one goal (a website for Kaysons, a maker of flameproof products) and go all the way with it.
+
+- One idea carries the site: the metal. The enclosure on the home page starts as a drop of molten metal, takes shape and cools into the finished product; each product melts into the next; "Made under one roof" pours, machines, coats and opens one enclosure step by step as the page scrolls. The light on the page comes from the metal: the giant words glow where they stand near it.
+- `stage.js`: heat (glow, crust, cooling front), melting into a ball, bare metal and a coating front, a glowing edge on the look-inside circle. `home.js` rewritten, with bloom and sparks that run only while the metal is hot.
+- New stylesheet written from scratch (`kaysons.css`), replacing ten versions of additions. One typeface, Archivo, narrow and heavy for headings and normal for text. Warm black, bone white, Kaysons red, and the orange of hot metal for what is active.
+- Home: first screen with FLAMEPROOF beside the enclosure; the works on a sheet that slides over it; five full-screen product groups with a bar to jump between them; the four forging stages; approvals and industries in large type.
+- About: the four stages now show the enclosure seen through, cast and glowing, being coated, and squared up for test.
+- Product pictures re-lit to match. Contact form dark. Opening curtain, film grain, cards, marquee and the pill-shaped header removed.
+
 # Version 10 — 22 December 2026
 
 Requested: a more professional finish while keeping the character of version 9, with transitions and smooth scrolling where they help.

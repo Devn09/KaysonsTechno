@@ -1,6 +1,6 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 10, 22 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
+Version 11, 23 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
 
 To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
@@ -10,7 +10,7 @@ Replace the previous website files as a complete set (delete the old files first
 
 | File | Content |
 | --- | --- |
-| `index.html` | Opening statement beside the live enclosure, the brand sentence, what Kaysons makes (five groups, each with its own model), how it is made (the enclosure taken apart), approvals and industries as two cards, the works |
+| `index.html` | FLAMEPROOF beside the live enclosure, which cools from molten metal; the works; the five product groups, each full screen; one enclosure poured, machined, coated and opened; approvals and industries |
 | `products.html` | The five product groups as an image accordion; each range opens as a side sheet laid out like a data sheet: highlights, description, technical data |
 | `about.html` | The works photograph, Kaysons in four figures, the company, the four-stage process worked by clicking and shown on the live enclosure, quality and approvals |
 | `contact.html` | Contacts, the three-step technical enquiry form, a link to the fillable PDF requirements form (`assets/docs/`), map of the works |
@@ -20,20 +20,18 @@ Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) with `h
 
 ## The look
 
-Dark throughout: a cool graphite ground with light in it (a cool light from the upper right, a red glow from the lower left, film grain on desktop), white type, Kaysons red. Headings are set in Sora, text in Inter. The header is dark glass with the logo for dark grounds. Buttons carry their arrow in a red disc. No picture carries a caption or a series name.
+Warm black, bone white, Kaysons red. Orange is the colour of hot metal and marks what is active. One typeface, Archivo (`assets/fonts/archivo-latin.woff2`), used through its width: narrow heavy capitals for headings, normal width for text. No picture carries a caption or a series name.
 
 ## What moves, and how it degrades
 
-- Opening curtain with the logo, once per visit.
-- Home page: the live enclosure assembles itself beside the opening statement, in its own light, on a faint grid, with a shadow under it. Dragging (or swiping) turns it; with a mouse, moving over it shows the inside through a round lens. It steps back behind the brand sentence, then changes into each of the five product groups in turn, and in "Made under one roof" it is seen through and taken apart.
-- About page: the four figures count up once. "From drawing to final test" does not follow the scroll: it plays through its four stages by itself (a red line shows the time left) until the visitor clicks a stage, uses the arrows, Play/Pause or the arrow keys, or drags the model.
-- The two cards on the home page (approvals, industries) light up under the pointer.
-- The model always fits the space it is given, on a phone as well.
-- Without WebGL 2 (very old browsers), with "reduce motion" switched on, or if the model cannot load, the pages show still pictures in plain sections instead, and nothing plays by itself.
-- Products: the image accordion opens a group on hover, click or with the arrow keys; on a phone the panels stack and open on tap.
-- Contact: the enquiry form is taken in three steps (contact, area of application, requirement). Without JavaScript all three are shown at once.
-- Everywhere: a floating header that steps aside while reading down, smooth wheel scrolling (switched off by itself on a device that cannot keep up), headings that rise line by line, a page change with a dark sheet and a red edge, pointer companion with labels, magnetic buttons, live local time at the works. With "reduce motion" none of this runs.
-- Screen sizes: the design is sized in rem. Up to a 1440 x 768 window the root size is 16 px; above that it grows with the window, so a large monitor shows the same composition as a laptop. Keep new CSS in rem for the same reason.
+- Home page, first screen: on opening, molten metal takes the shape of the enclosure and cools in about four seconds, with sparks. Dragging (or swiping sideways) turns it; with a mouse, moving over it shows the inside.
+- Home page, products: the section holds still while the scroll goes through the five groups; each product melts into the next. The bar at the bottom jumps to a group. The giant words are fitted to the window by their measured width (`WORDS` in `tools/build_site.py`): change a word and its width together.
+- Home page, "Made under one roof": pour, machine, coat, fit and test, driven by the scroll.
+- About page: nothing follows the scroll. "From drawing to final test" plays through its stages until the visitor takes over by click, arrows, Play/Pause or arrow keys.
+- Everywhere: the header steps aside while reading down; headings rise line by line; the page change is a dark sheet with a hot edge; mouse wheels glide.
+- Without WebGL 2, with "reduce motion" on, or if a model cannot load, the pages show still pictures in plain sections. Without JavaScript everything stays readable.
+- On a slow graphics chip the live picture lowers its resolution by itself.
+- Keep new CSS in rem: the root size grows with large windows.
 
 ## Before publishing
 

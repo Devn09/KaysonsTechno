@@ -1,6 +1,6 @@
 /* Kaysons — About page. Needs kaysons.js and stage.js.
    The figures count up once. The process section is worked by clicking, not by scrolling: each of the four
-   stages shows the enclosure differently (seen through, taken apart, finished, squared up for test). It steps
+   stages shows the enclosure differently (seen through, cast and still glowing, being coated, squared up for test). It steps
    through the stages by itself until the visitor takes over. Without WebGL 2, or with reduced motion, each
    stage shows a still picture instead and nothing moves by itself. */
 (() => {
@@ -39,11 +39,10 @@
     const v = S && !reduce && S.supported() && box ? S.viewer(box, { ver: box.dataset.ver, rect: [0.06, 0.07, 0.94, 0.93] }) : null;
     const HOLD = 5200;
     const pose = (key) => {
-      const wide = box && box.clientWidth > box.clientHeight * 1.05;
-      if (key === "design") return { yaw: -28, pitch: -8, explode: 0, xray: 1 };
-      if (key === "cast") return wide ? { yaw: -56, pitch: -13, explode: 1, xray: 0 } : { yaw: -34, pitch: -57, explode: 1, xray: 0 };
-      if (key === "finish") return { yaw: 38, pitch: -6, explode: 0, xray: 0 };
-      return { yaw: -8, pitch: -4, explode: 0, xray: 0 };
+      if (key === "design") return { yaw: -28, pitch: -8, explode: 0, xray: 1, heat: 0, raw: 0 };
+      if (key === "cast") return { yaw: -34, pitch: -8, explode: 0, xray: 0, heat: 0, raw: 1 };
+      if (key === "finish") return { yaw: 34, pitch: -6, explode: 0, xray: 0, heat: 0, raw: 0 };
+      return { yaw: -8, pitch: -4, explode: 0, xray: 0, heat: 0, raw: 0 };
     };
     const two = (n) => (n < 10 ? "0" : "") + n;
     let index = 0, playing = false, timer = 0, seen = false;
@@ -59,6 +58,8 @@
       if (still && !(v && v.live) && still.getAttribute("src") !== li.dataset.still) { still.src = li.dataset.still; still.alt = li.dataset.alt || ""; }
       if (v) {
         Object.assign(v.stage.target, pose(li.dataset.step));
+        /* casting: it starts white-hot and cools to bare metal; the coat then runs down it in the next stage */
+        if (li.dataset.step === "cast") { v.stage.state.heat = 1; v.stage.state.raw = 1; v.stage.state.xray = 0; }
         /* on a phone, what is seen inside the shell sits right of its middle: balance it */
         const n = window.innerWidth < 900 ? ({ design: -0.05, finish: 0.03 }[li.dataset.step] || 0) : 0;
         v.stage.target.rect[0] = 0.06 + n; v.stage.target.rect[2] = 0.94 + n;
@@ -95,7 +96,8 @@
     window.addEventListener("resize", () => { if (v) Object.assign(v.stage.target, pose(items[index].dataset.step)); });
     stop(); select(0);
     if (v) {
-      v.stage.speed = 3.6;
+      v.stage.speed = 3.6; v.stage.heatSpeed = 0.75;
+      v.onframe = (st) => { const h = st.heat.toFixed(2); if (h !== box._h) { box._h = h; box.style.setProperty("--heat", h); } };
       v.stage.target.sway = 0.5;
       v.onlost = () => select(index);
       v.show("kjc").catch(() => {});
