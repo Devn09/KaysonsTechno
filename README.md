@@ -1,6 +1,6 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 11, 23 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
+Version 12, 25 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
 
 To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
@@ -10,25 +10,25 @@ Replace the previous website files as a complete set (delete the old files first
 
 | File | Content |
 | --- | --- |
-| `index.html` | FLAMEPROOF beside the live enclosure, which cools from molten metal; the works; the five product groups, each full screen; one enclosure poured, machined, coated and opened; approvals and industries |
+| `index.html` | The live enclosure at night; the five product groups, each in the light of a later hour; the enclosure opening; the works; approvals and industries |
 | `products.html` | The five product groups as an image accordion; each range opens as a side sheet laid out like a data sheet: highlights, description, technical data |
-| `about.html` | The works photograph, Kaysons in four figures, the company, the four-stage process worked by clicking and shown on the live enclosure, quality and approvals |
+| `about.html` | The works photograph, Kaysons in four figures, the company, the five-stage process worked by clicking, each stage a live scene of that work, quality and approvals |
 | `contact.html` | Contacts, the three-step technical enquiry form, a link to the fillable PDF requirements form (`assets/docs/`), map of the works |
 | `legal.html`, `404.html` | Privacy and terms (footer link); page not found |
 
-Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) with `home.js` on the home page and with `about.js` on the About page. The models are in `assets/models/`.
+Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) with `home.js` on the home page, and with `process.js` (the five process scenes) and `about.js` on the About page. The models are in `assets/models/`.
 
 ## The look
 
-Warm black, bone white, Kaysons red. Orange is the colour of hot metal and marks what is active. One typeface, Archivo (`assets/fonts/archivo-latin.woff2`), used through its width: narrow heavy capitals for headings, normal width for text. No picture carries a caption or a series name.
+Slate, white and one small red mark; all other colour comes from the sky of the hour (`[data-hour]` in `kaysons.css`: night, dawn, morning, noon, afternoon, dusk). The hour of each product group is set in `HOUR` in `tools/build_site.py`, the light on the models in `HOURS` in `stage.js`. One typeface, Barlow (`assets/fonts/`). No picture carries a caption or a series name.
 
 ## What moves, and how it degrades
 
-- Home page, first screen: on opening, molten metal takes the shape of the enclosure and cools in about four seconds, with sparks. Dragging (or swiping sideways) turns it; with a mouse, moving over it shows the inside.
-- Home page, products: the section holds still while the scroll goes through the five groups; each product melts into the next. The bar at the bottom jumps to a group. The giant words are fitted to the window by their measured width (`WORDS` in `tools/build_site.py`): change a word and its width together.
-- Home page, "Made under one roof": pour, machine, coat, fit and test, driven by the scroll.
-- About page: nothing follows the scroll. "From drawing to final test" plays through its stages until the visitor takes over by click, arrows, Play/Pause or arrow keys.
-- Everywhere: the header steps aside while reading down; headings rise line by line; the page change is a dark sheet with a hot edge; mouse wheels glide.
+- Home page, first screen: the light comes up on the enclosure in about two seconds. Dragging (or swiping sideways) turns it; with a mouse, moving over it shows the inside.
+- Home page, products: the section holds still while the scroll goes through the five groups; the hour changes and one product turns into the next. The bar at the bottom jumps to a group.
+- Home page, "Made under one roof": the enclosure opens with the scroll.
+- About page: nothing follows the scroll. "From drawing to final test" plays its five scenes until the visitor takes over by click, arrows, Play/Pause or arrow keys; the chosen scene then repeats.
+- Everywhere: the header steps aside while reading down; headings rise line by line; the page change is a soft dip into the night colour; mouse wheels glide.
 - Without WebGL 2, with "reduce motion" on, or if a model cannot load, the pages show still pictures in plain sections. Without JavaScript everything stays readable.
 - On a slow graphics chip the live picture lowers its resolution by itself.
 - Keep new CSS in rem: the root size grows with large windows.
@@ -36,7 +36,7 @@ Warm black, bone white, Kaysons red. Orange is the colour of hot metal and marks
 ## Before publishing
 
 1. Enquiry form: it sends directly only after EmailJS and the captcha are set up; `SETUP_EMAILJS_ANALYTICS.md` has the steps. Until then it prepares an email for the visitor to send.
-2. Models: the enclosure (`KJC H.step`) and the sensor head (`Type B.step`) come from Kaysons CAD. The enclosure's cover operators, glands and internals are generic stand-ins, and the cable gland, plug and socket and operator panel shown for the other groups are stand-in models until their CAD files or photographs are supplied. On the sensor head, four thread flanks inside the two cable entries could not be converted and are drawn as plain bores. By request, no picture says which of these it is.
+2. Models: the enclosure (`KJC H.step`), the sensor head (`Type B.step`) and the cable gland (`M20B.step`) come from Kaysons CAD. The enclosure's cover operators and internals are generic stand-ins, and the plug and socket and the operator panel shown for the other groups are stand-in models until their CAD files or photographs are supplied. On the sensor head, four thread flanks inside the two cable entries could not be converted and are drawn as plain bores. By request, no picture says which of these it is. The Design scene shows the overall width and height of the enclosure's flange, 281 and 376 mm, read from the STEP file; remove the two `dim(...)` calls in `process.js` if they should not be public.
 3. Technical data on the range sheets (`DATA` and `HIGHLIGHTS` in `tools/catalogue.py`) states only what holds for a whole range. Check each line against the current certificates before publishing, and add model-specific data (marking, IP rating, ambient range, sizes) where a certificate covers it.
 4. Approvals on the home and About pages: IECEx, ATEX, JPEx, PESO, DGMS, EIL. Show only those currently held; JPEx is set in type until its artwork is supplied.
 5. Seven range sheets on the products page still have black photograph slots; they are labelled "Product photograph". Supply them as described in `CONTENT_GUIDE.md`.

@@ -1,8 +1,8 @@
-/* Kaysons — About page. Needs kaysons.js and stage.js.
-   The figures count up once. The process section is worked by clicking, not by scrolling: each of the four
-   stages shows the enclosure differently (seen through, cast and still glowing, being coated, squared up for test). It steps
-   through the stages by itself until the visitor takes over. Without WebGL 2, or with reduced motion, each
-   stage shows a still picture instead and nothing moves by itself. */
+/* Kaysons — About page. Needs kaysons.js, stage.js and process.js.
+   The figures count up once. The process section is worked by clicking, not by scrolling: each of the five stages plays a short
+   scene of that work (process.js): the design screen, the pour, the milling, the coating, the test. It goes through the stages by
+   itself until the visitor takes over; then the chosen scene repeats. Without WebGL 2, or with reduced motion, each stage shows a
+   still picture instead and nothing moves by itself. */
 (() => {
   "use strict";
   const K = window.KAYSONS;
@@ -35,15 +35,13 @@
     const items = $$(".proc-item", wrap), buttons = items.map((li) => $(".proc-btn", li));
     const box = $('[data-viewer="process"]', wrap), still = $("[data-proc-still]", wrap);
     const nav = $("[data-proc-nav]", wrap), prev = $("[data-proc-prev]", wrap), next = $("[data-proc-next]", wrap), play = $("[data-proc-play]", wrap), count = $("[data-proc-count]", wrap);
-    const S = window.KStage;
-    const v = S && !reduce && S.supported() && box ? S.viewer(box, { ver: box.dataset.ver, rect: [0.06, 0.07, 0.94, 0.93] }) : null;
-    const HOLD = 5200;
-    const pose = (key) => {
-      if (key === "design") return { yaw: -28, pitch: -8, explode: 0, xray: 1, heat: 0, raw: 0 };
-      if (key === "cast") return { yaw: -34, pitch: -8, explode: 0, xray: 0, heat: 0, raw: 1 };
-      if (key === "finish") return { yaw: 34, pitch: -6, explode: 0, xray: 0, heat: 0, raw: 0 };
-      return { yaw: -8, pitch: -4, explode: 0, xray: 0, heat: 0, raw: 0 };
-    };
+    const S = window.KStage, P = window.KProcess, sky = $("[data-proc-sky]", wrap);
+    const flat = () => { const c = document.createElement("canvas"); c.setAttribute("aria-hidden", "true"); return c; };
+    const can = S && P && !reduce && S.supported() && box, back = can ? box.appendChild(flat()) : null;
+    const v = can ? S.viewer(box, { ver: box.dataset.ver, rect: [0.05, 0.05, 0.95, 0.95] }) : null;
+    const front = v ? box.appendChild(flat()) : null, film = v ? P.player(v, back, front) : null;
+    const HOURS = { design: "night", cast: "dusk", machine: "morning", finish: "noon", test: "morning" };
+    const HOLD = () => (P ? P.scenes[items[index].dataset.step].dur : 6) * 1000;
     const two = (n) => (n < 10 ? "0" : "") + n;
     let index = 0, playing = false, timer = 0, seen = false;
     const select = (i) => {
@@ -54,16 +52,11 @@
         el.classList.toggle("is-on", k === index);
         buttons[k].setAttribute("aria-expanded", String(k === index));
       });
+      wrap.style.setProperty("--proc-time", HOLD() + "ms");
       if (playing) { void li.offsetWidth; li.classList.add("is-timed"); }
       if (still && !(v && v.live) && still.getAttribute("src") !== li.dataset.still) { still.src = li.dataset.still; still.alt = li.dataset.alt || ""; }
-      if (v) {
-        Object.assign(v.stage.target, pose(li.dataset.step));
-        /* casting: it starts white-hot and cools to bare metal; the coat then runs down it in the next stage */
-        if (li.dataset.step === "cast") { v.stage.state.heat = 1; v.stage.state.raw = 1; v.stage.state.xray = 0; }
-        /* on a phone, what is seen inside the shell sits right of its middle: balance it */
-        const n = window.innerWidth < 900 ? ({ design: -0.05, finish: 0.03 }[li.dataset.step] || 0) : 0;
-        v.stage.target.rect[0] = 0.06 + n; v.stage.target.rect[2] = 0.94 + n;
-      }
+      if (sky) sky.dataset.hour = HOURS[li.dataset.step];
+      if (film) film.set(li.dataset.step);
       if (count) count.textContent = two(index + 1) + " / " + two(items.length);
     };
     const stop = () => {
@@ -71,14 +64,13 @@
       items.forEach((el) => el.classList.remove("is-timed"));
       if (play) { play.textContent = "Play"; play.setAttribute("aria-pressed", "false"); }
     };
-    const tick = () => { clearTimeout(timer); timer = setTimeout(() => { if (!playing) return; select(index + 1); tick(); }, HOLD); };
+    const tick = () => { clearTimeout(timer); timer = setTimeout(() => { if (!playing) return; select(index + 1); tick(); }, HOLD()); };
     const start = () => {
       if (reduce) return;
       playing = true;
       if (play) { play.textContent = "Pause"; play.setAttribute("aria-pressed", "true"); }
       select(index); tick();
     };
-    wrap.style.setProperty("--proc-time", HOLD + "ms");
     buttons.forEach((b, k) => {
       b.addEventListener("click", () => { stop(); select(k); });
       b.addEventListener("keydown", (ev) => {
@@ -93,14 +85,11 @@
     if (play) { play.addEventListener("click", () => (playing ? stop() : start())); if (reduce) play.hidden = true; }
     if (box) box.addEventListener("pointerdown", stop);
     if (nav) nav.hidden = false;
-    window.addEventListener("resize", () => { if (v) Object.assign(v.stage.target, pose(items[index].dataset.step)); });
     stop(); select(0);
     if (v) {
-      v.stage.speed = 3.6; v.stage.heatSpeed = 0.75;
-      v.onframe = (st) => { const h = st.heat.toFixed(2); if (h !== box._h) { box._h = h; box.style.setProperty("--heat", h); } };
-      v.stage.target.sway = 0.5;
-      v.onlost = () => select(index);
-      v.show("kjc").catch(() => {});
+      v.onframe = () => { film.paint(); film.tick(); };
+      v.onlost = () => { [back, front].forEach((c) => c.remove()); select(index); };
+      film.load().then(() => v.show("kjc")).then(() => { film.set(items[index].dataset.step); }).catch(() => {});
     }
     /* it starts to play when the section first comes into view, and holds while the page is in the background */
     if (!reduce && "IntersectionObserver" in window && !window.KAYSONS_NO_INTRO) {
@@ -108,6 +97,7 @@
       io.observe(wrap);
       document.addEventListener("visibilitychange", () => { if (document.hidden) clearTimeout(timer); else if (playing) tick(); });
     }
+    window.KAYSONS_FILM = film;
     window.KAYSONS_ABOUT = { select: (i) => { stop(); select(i); }, start, stop, state: () => ({ index, playing }) };
   });
 

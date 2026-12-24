@@ -137,12 +137,13 @@
       if (y > mark) { if (!away && y > vh * 0.4 && y - mark > 60) away = true; if (away) mark = y; }
       else if (y < mark) { if (away && mark - y > 10) away = false; if (!away) mark = y; }
       if (y < vh * 0.4) away = false;
+      const moved = y > 24; if (moved !== hdr._moved) { hdr._moved = moved; root.classList.toggle("scrolled", moved); }
       const hide = away && !menuOpen() && !hdr.contains(doc.activeElement);
       if (hide !== hdr._away) { hdr._away = hide; root.classList.toggle("hdr-away", hide); }
     });
   });
 
-  /* ---- From page to page: a dark sheet with a red edge rises, the next page opens as it leaves. The header stays put ---- */
+  /* ---- From page to page: the page dips softly into the night colour and the next one opens out of it. The header stays put ---- */
   safe("page change", () => {
     if (arriving) setTimeout(() => root.classList.remove("arriving"), 1100);
     window.addEventListener("pageshow", (ev) => { if (ev.persisted) root.classList.remove("leaving", "menu-open"); });

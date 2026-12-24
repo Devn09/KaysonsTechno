@@ -1,0 +1,10 @@
+<!doctype html><meta charset="utf-8"><title>process scene test</title>
+<style>html,body{margin:0;height:100%}#v{position:fixed;inset:0}canvas{position:absolute;inset:0;width:100%;height:100%;display:block}</style>
+<div id="v"></div><script src="stage.js"></script><script src="process.js"></script><script>
+const q = new URLSearchParams(location.search), el = document.getElementById("v");
+if (q.has("ground")) document.body.style.background = q.get("ground");
+const back = el.appendChild(document.createElement("canvas")), v = KStage.viewer(el, { rect: (q.get("rect") || "0.04,0.05,0.96,0.95").split(",").map(Number) }), front = el.appendChild(document.createElement("canvas"));
+v.stage.manual(); const p = KProcess.player(v, back, front);
+window.draw = (name, t) => { p.set(name, t); v.stage.target.sway = v.stage.state.sway = 0; p.tick(); v.stage.jump(); v.stage.render(1000); v.stage.render(1016); p.paint(); };
+p.load().then(() => { v.stage.show("kjc").then(() => { draw(q.get("s") || "design", parseFloat(q.get("t") || 3)); window.DONE = true; }); }).catch((e) => { window.DONE = "ERR " + e.message; });
+</script>

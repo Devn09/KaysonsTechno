@@ -14,7 +14,7 @@ GROUPS = [
      "alt": "Kaysons flameproof enclosure with operators and lamps fitted in the cover",
      "lead": "Flameproof and increased-safety housings, from junction boxes to complete control stations."},
     {"id": "cable-glands-accessories", "title": "Cable glands and accessories", "image_wide": "assets/products/group-gland.webp",
-     "alt": "Cable gland taken apart along the cable",
+     "alt": "Kaysons cable gland taken apart along its axis",
      "lead": "Everything that completes a cable entry: glands, adaptors, reducers, elbows and plugs."},
     {"id": "plugs-sockets", "title": "Plugs and sockets", "image_wide": "assets/products/group-plug.webp",
      "alt": "Plug withdrawn from its socket",
@@ -42,7 +42,7 @@ RANGES = [
         "features": ["Empty enclosures and terminal boxes", "Terminal quantity and size set by the application"],
     },
     {
-        "id": "cable-glands", "image": "assets/products/sheet-gland.webp", "alt": "Cable gland taken apart along the cable", "group": "cable-glands-accessories", "title": "Cable glands",
+        "id": "cable-glands", "image": "assets/products/sheet-gland.webp", "alt": "Kaysons cable gland taken apart along its axis", "group": "cable-glands-accessories", "title": "Cable glands",
         "lead": "Glands for armoured and unarmoured cables.",
         "text": "A gland retains the cable, seals on its sheath and carries the type of protection of the enclosure through the entry.",
         "features": ["Double compression: sealed on the inner and the outer sheath", "Selected by cable diameter"],

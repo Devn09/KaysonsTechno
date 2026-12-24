@@ -7,20 +7,22 @@ All product content is in `tools/catalogue.py`. Run `python tools/build_site.py 
 A photograph slot is black, with a small label, until an image is given.
 
 - Range photograph (top of its sheet on the Products page): add `"image": "assets/products/<file>.webp"` and `"alt"` to the range. Landscape, about 16:10.
-- Group photograph: in `GROUPS`, `"image"` is the upright 4:5 picture for the home page; `"image_wide"` is the landscape 16:10 picture for the Products page accordion. In the wide picture place the product right of centre on black: the group name and its ranges are written over the left and the bottom, and a closed panel shows a vertical slice through the product.
+- Group photograph: in `GROUPS`, `"image"` is the upright 4:5 picture for the home page; `"image_wide"` is the landscape 16:10 picture for the Products page accordion. In the wide picture place the product right of centre: the group name and its ranges are written over the left and the bottom, and a closed panel shows a vertical slice through the product.
 - Works photograph (home page and About page): `assets/kaysons-works.webp` and the 800 px copy `assets/kaysons-works-800.webp`. Replace both files to change it; square, 1600 px or larger.
 
-WebP or JPEG. Photographs on a black or very dark background suit this design best: they continue the black of the page.
+WebP or JPEG. Product pictures with a transparent background suit this design best: the page puts the sky of the hour behind them.
 
 ## The live models on the home page
 
-`assets/models/kjc.js` is made from `KJC H.step` by `tools/stage/webmodel.py`. The casting, cover, base plate, lugs and the fourteen cover bolts are the CAD geometry; the operators on the cover, the devices and terminals on the mounting plate and the two cable glands are generic stand-ins added by the script.
+`assets/models/kjc.js` is made from `KJC H.step` by `tools/stage/webmodel.py`. The casting, cover, base plate, lugs and the fourteen cover bolts are the CAD geometry; the two cable glands are the M20B from its STEP file; the operators on the cover and the devices and terminals on the mounting plate are generic stand-ins added by the script.
 
 `assets/models/head.js` is made from `Type B.step` the same way: body, screw cover and seal ring, with the cover unscrewing along its inclined joint. The STEP file is first converted once to a cache (`tess.load`, chord tolerance 0.45 mm, `KAYSONS_DROP_BAD=1`), which `head()` in the script then reads.
 
-The models for the other three groups (`gland.js`, `plug.js`, `operators.js`) are stand-ins built from simple shapes in the same script. To replace any of them with the real product, send its STEP file: the script reads STEP directly, splits the parts into groups and bakes the light. Each group in a model carries its own direction and distance of travel, which is what the "take it apart" movement uses.
+`assets/models/gland.js` is made from `M20B.step`: `tools/stage/step_to_npz.py` converts the STEP file once (fine for the gland itself, coarse for the entries of the enclosure and the plug), `gland()` places its ten parts.
 
-The pictures on the products page (`assets/products/group-*.webp`) and the fallback picture `assets/hero/kjc-apart.webp` are taken from the same stage by `tools/stage/stills.py`. A photograph can replace any of them: keep the file name, 1800 x 1125 px, subject right of centre on a near-black ground, The range sheets use `assets/products/sheet-*.webp` (1600 x 1100 px, subject in the middle). Pictures carry no caption or credit. STEP files are design data: keep them out of the published site folder.
+The models for the other two groups (`plug.js`, `operators.js`) are stand-ins built from simple shapes in the same script. To replace any of them with the real product, send its STEP file: the script reads STEP directly, splits the parts into groups and bakes the light. Each group in a model carries its own direction and distance of travel, which is what the "take it apart" movement uses.
+
+The pictures on the products page (`assets/products/group-*.webp`) and the fallback picture `assets/hero/kjc-apart.webp` are taken from the same stage by `tools/stage/stills.py`. A photograph can replace any of them: keep the file name, 1800 x 1125 px, transparent background, subject right of centre (the page puts the sky behind it). The range sheets use `assets/products/sheet-*.webp` (1600 x 1100 px, subject in the middle). Pictures carry no caption or credit. STEP files are design data: keep them out of the published site folder.
 
 ## Series within a range
 

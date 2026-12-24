@@ -1,4 +1,4 @@
-/* Kaysons Techno Equipments Pvt. Ltd. — live stage, version 11.
+/* Kaysons Techno Equipments Pvt. Ltd. — live stage, version 12.
    Draws the product models in assets/models with WebGL 2. No libraries.
    The page sets stage.target; the stage eases towards it and fits the model inside target.rect. */
 (function () {
@@ -40,7 +40,7 @@ layout(location=1) in vec2 aAo;
 layout(location=2) in vec2 aNrm;
 uniform vec3 uCenter; uniform float uScale, uAoMix;
 uniform mat4 uModel, uView, uProj; uniform vec2 uShift;
-uniform vec4 uBall; uniform float uMelt, uTime;          /* the molten ball: centre and radius in model space, how far melted */
+uniform vec4 uBall; uniform float uMelt, uTime;          /* the soft body between two products: centre and radius in model space, how far changed */
 out vec3 vN; out vec3 vP; out vec3 vO; out float vAo;
 vec3 oct(vec2 e) { vec3 v = vec3(e, 1.0 - abs(e.x) - abs(e.y)); float t = max(-v.z, 0.0); v.x += v.x >= 0.0 ? -t : t; v.y += v.y >= 0.0 ? -t : t; return normalize(v); }
 void main() {
@@ -48,11 +48,11 @@ void main() {
   vec3 w = (uModel * vec4(p, 1.0)).xyz, n = mat3(uModel) * oct(aNrm);
   if (uMelt > 0.0) {
     vec3 d = w - uBall.xyz; float len = max(length(d), 1e-4); vec3 u = d / len;
-    /* sharp corners go first, then the whole body gathers into a wobbling drop */
-    float wob = sin(u.x * 5.0 + uTime * 3.1) * sin(u.y * 4.0 - uTime * 2.3) + sin(u.z * 6.0 + u.y * 3.0 + uTime * 2.7);
-    vec3 ball = uBall.xyz + u * uBall.w * (1.0 + 0.045 * wob);
+    /* sharp corners go first, then the whole body gathers into a smooth body */
+    float wob = sin(u.x * 5.0 + uTime * 1.1) * sin(u.y * 4.0 - uTime * 0.8) + sin(u.z * 6.0 + u.y * 3.0 + uTime * 0.9);
+    vec3 ball = uBall.xyz + u * uBall.w * (1.0 + 0.018 * wob);
     float m = smoothstep(0.0, 1.0, uMelt);
-    w = mix(w, ball, m) + u * uBall.w * 0.10 * wob * m * (1.0 - m) * 4.0;
+    w = mix(w, ball, m) + u * uBall.w * 0.035 * wob * m * (1.0 - m) * 4.0;
     n = normalize(mix(n, u, m) + u * 0.001);
   }
   vec4 v = uView * vec4(w, 1.0);
@@ -68,7 +68,9 @@ precision highp float;
 in vec3 vN; in vec3 vP; in vec3 vO; in float vAo;
 uniform vec3 uAlbedo, uEmit, uLens;
 uniform float uRough, uMetal, uBump, uShell, uXray;
-uniform vec3 uCenter; uniform float uScale, uTime, uHeat, uRaw, uMelt;
+uniform vec3 uCenter; uniform float uScale, uTime, uRaw, uMelt;
+uniform vec4 uClip; uniform vec2 uCut; uniform float uHot;      /* section plane; milled share of the joint face and its height; warmth of a new casting */
+uniform vec3 uKeyDir, uKey, uSky, uGround, uRim;      /* the light of the hour */
 out vec4 o;
 float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x * p.y * p.z * (p.x + p.y + p.z)); }
 float noise(vec3 x) {
@@ -77,60 +79,53 @@ float noise(vec3 x) {
              mix(mix(hash(i + vec3(0, 0, 1)), hash(i + vec3(1, 0, 1)), f.x), mix(hash(i + vec3(0, 1, 1)), hash(i + vec3(1, 1, 1)), f.x), f.y), f.z);
 }
 float lamp(vec3 r, vec3 d, float a, float w) { return smoothstep(cos(min(a + w, 3.1)), cos(max(a - w, 0.0)), dot(r, d)); }
-/* the studio: a key light upper left, a cool fill on the right, a rim behind and one red edge light */
-vec3 studio(vec3 r, float w, float red) {
-  vec3 c = mix(vec3(0.012, 0.013, 0.016), vec3(0.060, 0.064, 0.074), smoothstep(-0.4, 0.9, r.y));
-  c += vec3(1.00, 0.98, 0.95) * 5.2 * lamp(r, normalize(vec3(-0.58, 0.60, 0.55)), 0.34, w);
-  c += vec3(0.78, 0.86, 1.00) * 0.9 * lamp(r, normalize(vec3(0.92, 0.10, 0.38)), 0.44, w);
-  c += vec3(1.00, 1.00, 1.00) * 3.6 * lamp(r, normalize(vec3(0.30, 0.52, -0.80)), 0.30, w);
-  c += vec3(1.00, 0.09, 0.06) * 1.5 * red * lamp(r, normalize(vec3(-0.86, -0.16, -0.48)), 0.30, w);
-  c += vec3(0.9) * smoothstep(0.84 - w * 0.5, 0.98, r.y);
+/* the surroundings the product reflects: ground, sky, the sun or a lamp as one broad soft source, and light from behind */
+vec3 studio(vec3 r, float w) {
+  vec3 c = mix(uGround, uSky, smoothstep(-0.55, 0.75, r.y));
+  c += uKey * lamp(r, uKeyDir, 0.36, w);
+  c += uSky * 1.1 * lamp(r, normalize(vec3(0.92, 0.10, 0.38)), 0.44, w);
+  c += uRim * lamp(r, normalize(vec3(0.34, 0.50, -0.80)), 0.32, w);
+  c += uRim * 0.55 * lamp(r, normalize(vec3(-0.88, 0.06, -0.46)), 0.26, w);
   return c;
 }
 void main() {
+  if (uClip.w > -9000.0 && dot(vO, uClip.xyz) > uClip.w) discard;
   vec3 N = normalize(vN), V = normalize(-vP);
-  if (uMelt > 0.01 && !gl_FrontFacing) N = faceforward(N, -V, N);
-  vec3 albedo = uAlbedo; float rough = uRough, metal = uMetal, bump = uBump, temp = 0.0;
-  if (uHeat > 0.0 || uRaw > 0.0) {
-    /* fronts run down the body: the top cools, and is coated, before the foot; noise breaks the line up */
+  bool inner = uClip.w > -9000.0 && !gl_FrontFacing;
+  if ((uMelt > 0.01 || inner) && !gl_FrontFacing) N = faceforward(N, -V, N);
+  vec3 albedo = uAlbedo; float rough = uRough, metal = uMetal, bump = uBump * 0.7;
+  if (uRaw > 0.0 && uShell > 0.5) {
+    /* bare metal; the coat runs down from the top */
     vec3 q = (vO - uCenter) / uScale;
-    float grain = noise(q * 5.0 + 3.0), front = clamp(0.5 - 0.5 * q.y, 0.0, 1.0) * 0.8 + 0.2 * grain;
-    if (uRaw > 0.0 && uShell > 0.5) {
-      float raw = smoothstep(0.0, 0.06, uRaw * 1.12 - (1.0 - front) - 0.0 + 0.0);
-      albedo = mix(albedo, vec3(0.40, 0.385, 0.37), raw); metal = mix(metal, 0.42, raw); rough = mix(rough, 0.56, raw); bump = mix(bump, max(bump, 0.075), raw);
-    }
-    if (uHeat > 0.0) {
-      temp = clamp(uHeat * 1.75 - (1.0 - front) * 0.75, 0.0, 1.0);
-      /* a crust forms while it cools */
-      float crust = noise(q * 9.0 + vec3(0.0, uTime * 0.05, 0.0));
-      temp *= mix(1.0, 0.45 + 1.1 * crust, clamp(4.0 * temp * (1.0 - temp), 0.0, 1.0) * (1.0 - uMelt));
-      temp = clamp(temp, 0.0, 1.0);
-    }
+    float front = clamp(0.5 - 0.5 * q.y, 0.0, 1.0) * 0.8 + 0.2 * noise(q * 5.0 + 3.0);
+    float raw = smoothstep(0.0, 0.06, uRaw * 1.12 - (1.0 - front));
+    albedo = mix(albedo, vec3(0.33, 0.325, 0.315), raw); metal = mix(metal, 0.5, raw); rough = mix(rough, 0.56, raw); bump = mix(bump, max(bump, 0.075), raw);
   }
+  if (uCut.x >= 0.0 && uShell > 0.5 && abs(vO.z - uCut.y) < 0.7) {
+    /* the joint face behind the cutter is bright and flat */
+    float a = fract(atan(vO.y, vO.x) / 6.2831853 + 0.125);
+    float done = smoothstep(0.0, 0.004, uCut.x - a);
+    albedo = mix(albedo, vec3(0.90, 0.91, 0.92), done); metal = mix(metal, 0.92, done); rough = mix(rough, 0.24, done); bump = mix(bump, 0.004, done);
+  }
+  /* while one product turns into the next, every part takes on the same satin metal */
+  float sm = smoothstep(0.05, 0.6, uMelt);
+  albedo = mix(albedo, vec3(0.50, 0.51, 0.52), sm); metal = mix(metal, 0.55, sm); rough = mix(rough, 0.40, sm); bump *= 1.0 - sm;
   if (bump > 0.0) {
     vec3 q = vO * 0.62; float n0 = noise(q), e = 0.4;
     vec3 g = vec3(noise(q + vec3(e, 0, 0)) - n0, noise(q + vec3(0, e, 0)) - n0, noise(q + vec3(0, 0, e)) - n0);
     float fade = clamp(1.0 - length(fwidth(q)) * 0.9, 0.0, 1.0);
-    N = normalize(N + g * bump * 9.0 * fade * (1.0 - 0.8 * temp));
+    N = normalize(N + g * bump * 9.0 * fade);
   }
   float nv = max(dot(N, V), 0.0);
   vec3 R = reflect(-V, N);
   float w = 0.03 + rough * rough * 1.25;
   vec3 F0 = mix(vec3(0.04), albedo, metal);
   vec3 F = F0 + (max(vec3(1.0 - rough), F0) - F0) * pow(1.0 - nv, 5.0);
-  vec3 spec = studio(R, w, 1.0) * F / (1.0 + 3.0 * rough * rough);
-  vec3 diff = studio(N, 1.05, 0.10) * 0.17;
-  float ao = vAo;
-  vec3 col = albedo * (1.0 - metal) * diff * ao + spec * mix(1.0, ao, 0.75) + uEmit * (0.55 + 0.9 * nv);
-  if (temp > 0.0) {
-    /* glowing metal: dull red, orange, then yellow-white */
-    float edge = pow(nv, 1.1);
-    vec3 fq = uMelt > 0.5 ? vN * 1.6 : (vO - uCenter) / uScale * 3.2;
-    float flow = noise(fq + vec3(0.0, uTime * 0.22, 0.0)) * 0.65 + noise(fq * 2.7 - vec3(uTime * 0.16)) * 0.35;
-    float tt = temp * (0.52 + 0.40 * edge) * (0.74 + 0.62 * flow) * mix(0.70 + 0.30 * ao, 1.0, uMelt);
-    vec3 glow = vec3(2.1 * pow(tt, 1.25), 0.56 * pow(tt, 2.8), 0.10 * pow(tt, 5.0));
-    col = col * (1.0 - smoothstep(0.0, 0.16, temp) * 0.95) + glow * (0.5 + 0.9 * edge);
-  }
+  vec3 spec = studio(R, w) * F / (1.0 + 3.0 * rough * rough);
+  vec3 diff = studio(N, 1.05) * 0.17;
+  float ao = mix(vAo, 1.0, sm * 0.8);
+  vec3 col = albedo * (1.0 - metal) * diff * ao + spec * mix(1.0, ao, 0.75) + uEmit * (0.55 + 0.9 * nv) * (1.0 - sm);
+  if (uHot > 0.0 && uShell > 0.5) col += vec3(0.62, 0.12, 0.018) * uHot * (0.35 + 0.8 * nv) * (0.6 + 0.6 * noise(vO * 0.02));
   col *= 1.12;
   col = clamp(col * (2.51 * col + 0.03) / (col * (2.43 * col + 0.59) + 0.14), 0.0, 1.0);
   col = pow(col, vec3(1.0 / 2.2));
@@ -142,10 +137,10 @@ void main() {
   vec3 gc = vec3(0.80, 0.88, 1.00) * (0.30 + 0.95 * fres);
   float alpha = mix(1.0, ga, x);
   o = vec4(mix(col, gc, x) * alpha, alpha);
-  /* the edge of the look-inside circle glows like a cut */
+  /* a fine line marks the edge of the look-inside circle */
   if (uLens.z > 2.0 && uShell > 0.5) {
-    float e = distance(gl_FragCoord.xy, uLens.xy) - uLens.z + 6.0, k = exp(-e * e / 22.0) + 0.35 * exp(-e * e / 420.0);
-    o.rgb += vec3(1.0, 0.36, 0.07) * k * min(uLens.z / 60.0, 1.0);
+    float e = distance(gl_FragCoord.xy, uLens.xy) - uLens.z + 4.0;
+    o.rgb += vec3(0.95, 0.97, 1.0) * exp(-e * e / 2.6) * 0.85 * min(uLens.z / 60.0, 1.0);
   }
 }`;
 
@@ -181,6 +176,17 @@ void main() {
     });
   }
 
+  /* the light at six hours: where the sun or lamp stands, its colour, the sky, the ground and the light from behind */
+  const HOURS = {
+    night: { dir: [-0.58, 0.60, 0.55], key: [3.5, 3.8, 4.3], sky: [0.42, 0.50, 0.62], ground: [0.03, 0.04, 0.05], rim: [2.4, 2.8, 3.4] },
+    dawn: { dir: [-0.60, 0.26, 0.75], key: [4.6, 3.7, 3.1], sky: [0.62, 0.66, 0.80], ground: [0.13, 0.10, 0.10], rim: [2.2, 2.2, 2.8] },
+    morning: { dir: [0.48, 0.62, 0.62], key: [5.2, 4.9, 4.4], sky: [0.85, 0.95, 1.05], ground: [0.30, 0.31, 0.32], rim: [1.6, 1.8, 2.0] },
+    noon: { dir: [-0.16, 0.90, 0.46], key: [5.6, 5.5, 5.2], sky: [0.95, 1.0, 1.05], ground: [0.36, 0.36, 0.35], rim: [1.6, 1.7, 1.8] },
+    afternoon: { dir: [-0.62, 0.46, 0.62], key: [5.7, 4.8, 3.8], sky: [0.88, 0.92, 0.98], ground: [0.33, 0.29, 0.25], rim: [1.7, 1.7, 1.8] },
+    dusk: { dir: [-0.80, 0.18, 0.56], key: [5.0, 3.3, 2.3], sky: [0.52, 0.54, 0.72], ground: [0.12, 0.09, 0.09], rim: [2.0, 2.2, 3.2] }
+  };
+  function light(h) { return { dir: h.dir.slice(), key: h.key.slice(), sky: h.sky.slice(), ground: h.ground.slice(), rim: h.rim.slice() }; }
+
   function create(canvas, opts) {
     opts = opts || {};
     let gl = null;
@@ -196,7 +202,7 @@ void main() {
       if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(prog));
     } catch (err) { if (window.console) console.warn("stage:", err.message); return null; }
     const U = {};
-    ["uCenter", "uScale", "uAoMix", "uModel", "uView", "uProj", "uShift", "uAlbedo", "uEmit", "uLens", "uRough", "uMetal", "uBump", "uShell", "uXray", "uBall", "uMelt", "uTime", "uHeat", "uRaw"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
+    ["uCenter", "uScale", "uAoMix", "uModel", "uView", "uProj", "uShift", "uAlbedo", "uEmit", "uLens", "uRough", "uMetal", "uBump", "uShell", "uXray", "uBall", "uMelt", "uTime", "uRaw", "uClip", "uCut", "uHot", "uKeyDir", "uKey", "uSky", "uGround", "uRim"].forEach((n) => { U[n] = gl.getUniformLocation(prog, n); });
 
     const models = {};
     function upload(name, data) {
@@ -218,7 +224,7 @@ void main() {
       models[name] = { name, head, ranges, corners, shell: ranges.some((r) => r.mat.s), tris: head.indices / 3 };
       return models[name];
     }
-    /* the molten drop: a ball of its own, so that even a model with few corners melts into a clean round shape */
+    /* the soft body between two products: a ball of its own, so that even a model with few corners closes into a clean round shape */
     const drop = (() => {
       const nu = 72, nv = 48, n = (nu + 1) * (nv + 1), vb = new ArrayBuffer(n * 12), dv = new DataView(vb), ib = new Uint16Array(nu * nv * 6);
       let o = 0, k = 0;
@@ -237,7 +243,7 @@ void main() {
       gl.enableVertexAttribArray(1); gl.vertexAttribPointer(1, 2, gl.UNSIGNED_BYTE, true, 12, 6);
       gl.enableVertexAttribArray(2); gl.vertexAttribPointer(2, 2, gl.SHORT, true, 12, 8);
       gl.bindVertexArray(null);
-      return { vao, count: ib.length, mat: { a: [0.3, 0.29, 0.28], e: [0, 0, 0], r: 0.5, m: 0.4, b: 0, s: 0 } };
+      return { vao, count: ib.length, mat: { a: [0.5, 0.51, 0.52], e: [0, 0, 0], r: 0.4, m: 0.55, b: 0, s: 0 } };
     })();
     const loading = {};
     function load(name) {
@@ -246,11 +252,11 @@ void main() {
       return loading[name];
     }
 
-    const S = { yaw: -30, pitch: -8, explode: 0, xray: 0, zoom: 1, sway: 1, heat: 0, raw: 0, rect: [0.1, 0.1, 0.9, 0.9] };
-    const T = { object: null, yaw: -30, pitch: -8, explode: 0, xray: 0, zoom: 1, sway: 1, heat: 0, raw: 0, rect: [0.1, 0.1, 0.9, 0.9] };
+    const S = { yaw: -30, pitch: -8, explode: 0, xray: 0, zoom: 1, sway: 1, raw: 0, rect: [0.1, 0.1, 0.9, 0.9] };
+    const T = { object: null, yaw: -30, pitch: -8, explode: 0, xray: 0, zoom: 1, sway: 1, raw: 0, rect: [0.1, 0.1, 0.9, 0.9] };
     const drag = { yaw: 0, pitch: 0, vyaw: 0, vpitch: 0, held: false, idle: 0 };
     const lens = { x: 0, y: 0, r: 0, on: 0, size: 150 };
-    const stage = { target: T, state: S, drag, lens, anchors: {}, bounds: null, active: true, current: null, ready: false, onframe: null, load, models, speed: 9, quality: 0, morphTime: 1.25, heatSpeed: 3, forge: { heat: 0, melt: 0 }, heat: 0, melt: 0 };
+    const stage = { target: T, state: S, drag, lens, anchors: {}, bounds: null, active: true, current: null, ready: false, onframe: null, load, models, speed: 9, quality: 0, morphTime: 1.7, rawSpeed: 3, melt: 0, light: light(HOURS.night), lightTo: light(HOURS.night), lightSpeed: 2.6, dim: 1, scene: null, project: null };
     let turnNow = 0, cur = null, nxt = null, morph = 1, last = 0, first = true, raf = 0, auto = true, lost = false;
 
     function resize() {
@@ -269,24 +275,9 @@ void main() {
       gl.uniform1f(U.uAoMix, aoMix); gl.uniform1f(U.uXray, xray);
     }
 
-    function drawObject(m, size, yawExtra, t, px, isCurrent) {
-      const head = m.head, e = S.explode, cw = canvas.clientWidth || 2, ch = canvas.clientHeight || 2;
-      const G = [], open = [];
-      for (let i = 0; i < head.groups.length; i++) {
-        const g = head.groups[i], u = smooth(g.t0, g.t1, e);
-        let M = trans(g.dir[0] * g.travel * u, g.dir[1] * g.travel * u, g.dir[2] * g.travel * u);
-        if (g.spin) M = mul(M, mul(trans(g.pivot[0], g.pivot[1], g.pivot[2]), mul(rotAxis(g.dir, g.spin * u), trans(-g.pivot[0], -g.pivot[1], -g.pivot[2]))));
-        G.push(M); open.push(u);
-      }
-      /* how far apart things are decides which baked light is used */
-      const apart = smooth(0.02, 0.5, e);
-      /* centre of everything as it stands */
-      const pts = []; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
-      for (let i = 0; i < G.length; i++) for (const c of m.corners[i]) {
-        const p = apply(G[i], c[0], c[1], c[2]); pts.push(p);
-        for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
-      }
-      const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+    /* the view that fits a cloud of points into the rectangle */
+    function frameUp(pts, c, size, yawExtra, t) {
+      const cw = canvas.clientWidth || 2, ch = canvas.clientHeight || 2;
       /* fit inside the rectangle, using the planned view so that swaying and dragging do not change the size */
       const iw = cw, ih = opts.local ? ch : window.innerHeight, r = S.rect;   /* local: the rectangle is a fraction of the canvas, not of the window */
       const ncx = ((r[0] + r[2]) / 2 * iw) / cw * 2 - 1, ncy = 1 - ((r[1] + r[3]) / 2 * ih) / ch * 2;
@@ -317,14 +308,85 @@ void main() {
       const pitch = (S.pitch + drag.pitch + Math.sin(t * 0.39 + 1.1) * 1.3 * sway) * DEG;
       const bob = Math.sin(t * 0.8) * rad * 0.006 * sway;
       const view = mul(trans(0, bob, -d), mul(rotAxis([1, 0, 0], pitch), mul(rotAxis([0, 1, 0], yaw), trans(-c[0], -c[1], -c[2]))));
-      const near = Math.max(d - rad * 1.25, d * 0.02), far = d + rad * 1.25;
-      const proj = persp(tanY, cw / ch, near, far);
+      const deep = stage.scene ? 2.2 : 1.25, near = Math.max(d - rad * deep, d * 0.05), far = d + rad * deep;
+      return { view, proj: persp(tanY, cw / ch, near, far), d, rad, pitch, yaw, bob, sx, sy, ncx, ncy, hw, hh, tanX, tanY };
+    }
+    function setLight(t) {
+      const L = stage.light, dim = stage.dim, k3 = (v, f) => [v[0] * f, v[1] * f, v[2] * f], dl = Math.hypot(L.dir[0], L.dir[1], L.dir[2]) || 1;
+      gl.uniform1f(U.uTime, t % 1000);
+      gl.uniform3fv(U.uKeyDir, k3(L.dir, 1 / dl)); gl.uniform3fv(U.uKey, k3(L.key, dim)); gl.uniform3fv(U.uSky, k3(L.sky, 0.25 + 0.75 * dim)); gl.uniform3fv(U.uGround, k3(L.ground, 0.25 + 0.75 * dim)); gl.uniform3fv(U.uRim, L.rim);
+    }
+    function setWork(w) {
+      w = w || {};
+      const cl = w.clip; gl.uniform4f(U.uClip, cl ? cl[0] : 0, cl ? cl[1] : 0, cl ? cl[2] : 0, cl ? cl[3] : -9999);
+      gl.uniform2f(U.uCut, w.cut === undefined ? -1 : w.cut, w.cutZ || 0); gl.uniform1f(U.uHot, w.hot || 0);
+      if (cl) gl.disable(gl.CULL_FACE); else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }
+    }
+
+    /* a scene: several models, every group placed by the scene itself (see process.js).
+       scene.frame(t) gives { sets: [{ model, m: matrix, groups: { name: matrix or true }, raw, cut, cutZ, hot, clip, xray }], ... } and scene.box the space to keep in view */
+    function drawScene(t) {
+      const sc = stage.scene, cw = canvas.clientWidth || 2, ch = canvas.clientHeight || 2, f = sc.now = sc.frame(sc.t), [lo, hi] = sc.box, pts = [];
+      for (let i = 0; i < 8; i++) pts.push([i & 1 ? hi[0] : lo[0], i & 2 ? hi[1] : lo[1], i & 4 ? hi[2] : lo[2]]);
+      const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+      const F = frameUp(pts, c, 1, 0, t), shiftX = F.ncx + F.sx * S.zoom, shiftY = F.ncy + F.sy * S.zoom;
+      gl.uniformMatrix4fv(U.uView, false, F.view); gl.uniformMatrix4fv(U.uProj, false, F.proj); gl.uniform2f(U.uShift, shiftX, shiftY);
+      gl.uniform4f(U.uBall, 0, 0, 0, 1); gl.uniform1f(U.uMelt, 0); gl.uniform3f(U.uLens, 0, 0, 0);
+      setLight(t);
+      stage.project = (x, y, z) => { const v = apply(F.view, x, y, z), q = apply(F.proj, v[0], v[1], v[2]); return [((q[0] / q[3] + shiftX) * 0.5 + 0.5) * cw, (1 - ((q[1] / q[3] + shiftY) * 0.5 + 0.5)) * ch, ch / (2 * F.tanY * Math.max(-v[2], 1))]; };
+      gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LESS); gl.colorMask(true, true, true, true);
+      for (const set of f.sets) {
+        const m = models[set.model]; if (!m) continue;
+        const base = set.m || ident();
+        gl.uniform3fv(U.uCenter, m.head.center); gl.uniform1f(U.uScale, m.head.scale); gl.uniform1f(U.uRaw, set.raw || 0); setWork(set);
+        const count = {};
+        const place = m.head.groups.map((g) => { const k = (count[g.name] = (count[g.name] || 0) + 1) - 1, v = set.groups[g.name], w = Array.isArray(v) ? v[k] : v; return !w ? null : w === true ? base : mul(base, w); });
+        const pass = (want, xray) => {
+          for (const rg of m.ranges) {
+            if (!place[rg.group] || (want !== 2 && (rg.mat.s ? 1 : 0) !== want)) continue;
+            gl.uniformMatrix4fv(U.uModel, false, place[rg.group]); setMat(rg.mat, set.lit === undefined ? 1 : set.lit, xray);
+            gl.bindVertexArray(rg.vao); gl.drawElements(gl.TRIANGLES, rg.count, gl.UNSIGNED_SHORT, rg.first * 2);
+          }
+        };
+        if (!set.xray) { pass(2, 0); continue; }
+        pass(0, 0);
+        gl.colorMask(false, false, false, false); pass(1, 0);
+        gl.colorMask(true, true, true, true); gl.depthMask(false); gl.depthFunc(gl.LEQUAL); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE_MINUS_SRC_ALPHA);
+        pass(1, set.xray);
+        gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LESS);
+      }
+      gl.bindVertexArray(null);
+      stage.box = { cx: (F.ncx * 0.5 + 0.5) * cw, cy: (1 - (F.ncy * 0.5 + 0.5)) * ch };
+      let b = [1e9, 1e9, -1e9, -1e9]; for (const p of pts) { const q = stage.project(p[0], p[1], p[2]); b = [Math.min(b[0], q[0]), Math.min(b[1], q[1]), Math.max(b[2], q[0]), Math.max(b[3], q[1])]; }
+      stage.bounds = b;
+    }
+
+    function drawObject(m, size, yawExtra, t, px, isCurrent) {
+      const head = m.head, e = S.explode, cw = canvas.clientWidth || 2, ch = canvas.clientHeight || 2;
+      const G = [], open = [];
+      for (let i = 0; i < head.groups.length; i++) {
+        const g = head.groups[i], u = smooth(g.t0, g.t1, e);
+        let M = trans(g.dir[0] * g.travel * u, g.dir[1] * g.travel * u, g.dir[2] * g.travel * u);
+        if (g.spin) M = mul(M, mul(trans(g.pivot[0], g.pivot[1], g.pivot[2]), mul(rotAxis(g.dir, g.spin * u), trans(-g.pivot[0], -g.pivot[1], -g.pivot[2]))));
+        G.push(M); open.push(u);
+      }
+      /* how far apart things are decides which baked light is used */
+      const apart = smooth(0.02, 0.5, e);
+      /* centre of everything as it stands */
+      const pts = []; let lo = [1e9, 1e9, 1e9], hi = [-1e9, -1e9, -1e9];
+      for (let i = 0; i < G.length; i++) for (const c of m.corners[i]) {
+        const p = apply(G[i], c[0], c[1], c[2]); pts.push(p);
+        for (let k = 0; k < 3; k++) { if (p[k] < lo[k]) lo[k] = p[k]; if (p[k] > hi[k]) hi[k] = p[k]; }
+      }
+      const c = [(lo[0] + hi[0]) / 2, (lo[1] + hi[1]) / 2, (lo[2] + hi[2]) / 2];
+      const { view, proj, d, rad, pitch, yaw, bob, sx, sy, ncx, ncy, hw, hh, tanX, tanY } = frameUp(pts, c, size, yawExtra, t);
       const melt = stage.melt, keep = 1 - melt, shiftX = ncx + sx * size * S.zoom * keep, shiftY = ncy + sy * size * S.zoom * keep;
       /* the ball has the same size on the screen for every model, so one melts into the next */
       const ballW = Math.min(Math.min(hw * tanX, hh * tanY) * 0.52 * d, rad * 1.15);
       gl.uniformMatrix4fv(U.uView, false, view); gl.uniformMatrix4fv(U.uProj, false, proj);
       gl.uniform2f(U.uShift, shiftX, shiftY);
-      gl.uniform4f(U.uBall, c[0], c[1], c[2], ballW * 0.9); gl.uniform1f(U.uMelt, melt); gl.uniform1f(U.uTime, t % 1000); gl.uniform1f(U.uHeat, stage.heat); gl.uniform1f(U.uRaw, S.raw);
+      gl.uniform4f(U.uBall, c[0], c[1], c[2], ballW * 0.9); gl.uniform1f(U.uMelt, melt); gl.uniform1f(U.uRaw, S.raw);
+      setLight(t); setWork(null); if (melt > 0.01) gl.disable(gl.CULL_FACE);
       gl.uniform3fv(U.uCenter, head.center); gl.uniform1f(U.uScale, head.scale);
       gl.uniform3f(U.uLens, lens.x * px, (ch - lens.y) * px, lens.r * px);
 
@@ -348,7 +410,7 @@ void main() {
         pass(1, S.xray);
         gl.disable(gl.BLEND); gl.depthMask(true); gl.depthFunc(gl.LESS);
       }
-      const grow = smooth(0.25, 0.85, melt);
+      const grow = smooth(0.62, 0.98, melt);
       if (grow > 0.02) {
         gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK);
         gl.uniform4f(U.uBall, c[0], c[1], c[2], ballW * grow); gl.uniform1f(U.uMelt, 1); gl.uniform3f(U.uCenter, 0, 0, 0); gl.uniform1f(U.uScale, 1); gl.uniform3f(U.uLens, 0, 0, 0);
@@ -386,8 +448,9 @@ void main() {
       first = false;
       S.yaw += (T.yaw - S.yaw) * k; S.pitch += (T.pitch - S.pitch) * k; S.explode += (T.explode - S.explode) * k;
       S.xray += (T.xray - S.xray) * k; S.zoom += (T.zoom - S.zoom) * k; S.sway += (T.sway - S.sway) * k;
-      const kh = k === 1 ? 1 : 1 - Math.exp(-dt * stage.heatSpeed); S.heat += (T.heat - S.heat) * kh; S.raw += (T.raw - S.raw) * kh;
-      if (S.heat < 0.002) S.heat = 0; if (S.raw < 0.002) S.raw = 0;
+      S.raw += (T.raw - S.raw) * (k === 1 ? 1 : 1 - Math.exp(-dt * stage.rawSpeed)); if (S.raw < 0.002) S.raw = 0;
+      const kl = k === 1 ? 1 : 1 - Math.exp(-dt * stage.lightSpeed); let lit = 0;
+      for (const n in stage.light) for (let i = 0; i < 3; i++) { stage.light[n][i] += (stage.lightTo[n][i] - stage.light[n][i]) * kl; lit += stage.light[n][i] * (i + 1); }
       for (let i = 0; i < 4; i++) S.rect[i] += (T.rect[i] - S.rect[i]) * k;
       /* dragging: keep turning a little after release, then settle back */
       if (!drag.held) {
@@ -397,7 +460,7 @@ void main() {
         if (drag.idle > 1.1) { const b = 1 - Math.exp(-dt * 2.2); drag.yaw -= drag.yaw * b; drag.pitch -= drag.pitch * b; }
       }
       lens.r += (lens.on * lens.size - lens.r) * (1 - Math.exp(-dt * 10));
-      /* changing object: the old one heats up and melts into a ball, the new one forms out of it and cools */
+      /* changing object: the old one softens and closes into a smooth body, the new one forms out of it */
       if (T.object && T.object !== (nxt || cur) && models[T.object]) {
         if (!nxt) { nxt = T.object; morph = cur ? 0 : 0.5; } else if (morph < 0.5) nxt = T.object;
       }
@@ -407,20 +470,21 @@ void main() {
         if (morph >= 1) { morph = 1; nxt = null; }
       }
       stage.current = cur;
-      let mHeat = 0, mMelt = 0; turnNow = 0;
+      let mMelt = 0; turnNow = 0;
       if (nxt || morph < 1) {
-        if (morph < 0.5) { mHeat = ease(clamp(morph / 0.3, 0, 1)); mMelt = ease(clamp((morph - 0.12) / 0.38, 0, 1)); turnNow = ease(morph / 0.5) * 50; }
-        else { mMelt = 1 - ease(clamp((morph - 0.5) / 0.3, 0, 1)); mHeat = 1 - ease(clamp((morph - 0.62) / 0.38, 0, 1)); turnNow = (ease((morph - 0.5) / 0.5) - 1) * 50; }
+        if (morph < 0.5) { mMelt = ease(clamp(morph / 0.5, 0, 1)); turnNow = ease(morph / 0.5) * 34; }
+        else { mMelt = 1 - ease(clamp((morph - 0.5) / 0.5, 0, 1)); turnNow = (ease((morph - 0.5) / 0.5) - 1) * 34; }
       }
-      stage.heat = Math.max(S.heat, mHeat, stage.forge.heat); stage.melt = Math.max(mMelt, stage.forge.melt);
+      stage.melt = mMelt;
       /* nothing moved since the last picture: keep it (and redraw twice a second in case the browser dropped it) */
       const sig = [S.yaw + drag.yaw, S.pitch + drag.pitch, S.explode, S.xray, S.zoom, S.sway > 0.001 ? t : 0, S.rect[0], S.rect[1], S.rect[2], S.rect[3],
-        lens.x * (lens.r > 0.5 ? 1 : 0), lens.y * (lens.r > 0.5 ? 1 : 0), lens.r, morph, stage.heat, stage.melt, S.raw, stage.heat > 0 ? t : 0, canvas.clientWidth, canvas.clientHeight, stage.quality, cur ? 1 : 0];
-      if (lazy && drawn && now - drawnAt < 500 && cur === drawn.cur && sig.every((x, i) => Math.abs(x - drawn.sig[i]) < 0.002)) { if (stage.onframe) stage.onframe(stage); return; }
+        lens.x * (lens.r > 0.5 ? 1 : 0), lens.y * (lens.r > 0.5 ? 1 : 0), lens.r, morph, stage.melt, S.raw, lit, stage.dim, canvas.clientWidth, canvas.clientHeight, stage.quality, cur ? 1 : 0];
+      if (!stage.scene && lazy && drawn && now - drawnAt < 500 && cur === drawn.cur && sig.every((x, i) => Math.abs(x - drawn.sig[i]) < 0.002)) { if (stage.onframe) stage.onframe(stage); return; }
       drawn = { sig, cur }; drawnAt = now;
       const px = resize();
       gl.viewport(0, 0, canvas.width, canvas.height);
       gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+      if (stage.scene) { gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); drawScene(t); if (stage.onframe) stage.onframe(stage); return; }
       if (!cur || !models[cur]) return;
       gl.useProgram(prog); gl.enable(gl.DEPTH_TEST); if (stage.melt > 0.01) gl.disable(gl.CULL_FACE); else { gl.enable(gl.CULL_FACE); gl.cullFace(gl.BACK); }   /* a ball made from an open part has gaps: show its far side through them */
       const size = 1, turn = turnNow;
@@ -431,6 +495,7 @@ void main() {
 
     function loop(now) { raf = requestAnimationFrame(loop); if (stage.active && auto && !document.hidden) render(now, true); }
     stage.render = render;
+    stage.hour = function (name, now) { stage.lightTo = light(HOURS[name] || HOURS.night); if (now) stage.light = light(HOURS[name] || HOURS.night); };
     stage.start = function () { if (!raf) raf = requestAnimationFrame(loop); };
     stage.manual = function () { auto = false; };          /* for tests: the caller steps the clock with stage.render(ms) */
     stage.jump = function () { first = true; };            /* take the target at once on the next frame */
@@ -509,5 +574,5 @@ void main() {
     return v;
   }
 
-  window.KStage = { create, viewer, supported: function () { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (err) { return false; } } };
+  window.KStage = { create, mat: { ident, mul, trans, scaleM, rotAxis }, ease, smooth, viewer, HOURS, supported: function () { try { return !!document.createElement("canvas").getContext("webgl2"); } catch (err) { return false; } } };
 })();

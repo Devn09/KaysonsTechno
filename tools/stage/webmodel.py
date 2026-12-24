@@ -3,8 +3,9 @@
 
   python3 -I webmodel.py "<KJC H.step>" <out dir>
 
-kjc.k3d is the KJC enclosure tessellated from the STEP file, with illustrative operators and internals.
-gland.k3d, operators.k3d, plug.k3d and head.k3d are illustrative models built from primitives.
+kjc.k3d is the KJC enclosure tessellated from the STEP file, with stand-in operators and internals.
+gland.k3d is the M20B cable gland and head.k3d the Type B sensor head, both from their STEP files.
+operators.k3d and plug.k3d are stand-ins built from primitives. tools.k3d holds the equipment of the process scenes.
 
 File layout: "K3D1", uint32 length of the JSON header, the header (padded to 4 bytes), the vertex buffer
 (12 bytes a vertex: int16 x, y, z; uint8 light assembled, light apart; int16 octahedral normal), then uint16 indices.
@@ -14,12 +15,22 @@ import numpy as np
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.environ.get("KAYSONS_SCENE", os.path.join(HERE, "..", "render")))
-from scene import revolve, dome, box, Mesh, MATS, MAT_ID, load_step  # noqa: E402
+from scene import revolve, dome, box, tube, Mesh, MATS, MAT_ID, load_step  # noqa: E402
 
 Z = (0, 0, 1)
 MATS["zinc"] = ((0.50, 0.51, 0.53), 0.72, 0.30, (0, 0, 0), 0.0, 0)
 MATS["tag"] = ((0.80, 0.80, 0.78), 0.5, 0.0, (0, 0, 0), 0.0, 1)
 MATS["paint"] = ((0.56, 0.57, 0.585), 0.58, 0.0, (0, 0, 0), 0.018, 1)
+
+
+# materials of the process scenes
+for _n, _m in {"iron": ((0.20, 0.205, 0.215), 0.55, 0.55, (0, 0, 0), 0.03, 0), "sand": ((0.40, 0.33, 0.245), 0.95, 0.0, (0, 0, 0), 0.06, 0), "lining": ((0.62, 0.58, 0.52), 0.9, 0.0, (0, 0, 0), 0.04, 0),
+               "melt": ((0.30, 0.10, 0.03), 0.5, 0.0, (1.75, 0.46, 0.06), 0.0, 0), "machine": ((0.66, 0.68, 0.69), 0.45, 0.0, (0, 0, 0), 0.0, 0), "ground": ((0.62, 0.63, 0.64), 0.30, 0.9, (0, 0, 0), 0.0, 0),
+               "insert": ((0.80, 0.62, 0.22), 0.3, 0.8, (0, 0, 0), 0.0, 0), "polymer": ((0.045, 0.05, 0.056), 0.5, 0.0, (0, 0, 0), 0.0, 0), "gunblue": ((0.10, 0.17, 0.24), 0.4, 0.0, (0, 0, 0), 0.0, 0),
+               "screen": ((0.02, 0.035, 0.035), 0.12, 0.0, (0, 0, 0), 0.0, 0), "seg": ((0.05, 0.25, 0.12), 0.4, 0.0, (0.12, 0.85, 0.36), 0.0, 0), "hollow": ((0.012, 0.012, 0.013), 0.9, 0.0, (0, 0, 0), 0.0, 0), "cavity": ((0.055, 0.043, 0.033), 1.0, 0.0, (0, 0, 0), 0.05, 0)}.items():
+    MATS[_n] = _m
+    if _n not in MAT_ID:
+        MAT_ID[_n] = len(MAT_ID)
 
 
 class Group:
@@ -172,7 +183,7 @@ def kjc(step):
     for name, P, N, T in load_step(step):
         if name == "Body1":
             c = (P.min(0) + P.max(0)) / 2
-            g = Group("bolt", travel=350, spin=-5 * 2 * np.pi, pivot=(c[0], c[1], 0))
+            g = Group("bolt", travel=350, spin=5 * 2 * np.pi, pivot=(c[0], c[1], 0))
             g.mesh.add(P, N, T, "bolt"); bolts.append((np.arctan2(c[0], c[1]) % (2 * np.pi), g, P.max(0)))
         elif name == "Base plate":
             plate.mesh.add(P, N, T, "zinc")
@@ -187,7 +198,9 @@ def kjc(step):
         g.meta["t0"] = round(0.012 * k, 4); g.meta["t1"] = round(0.012 * k + 0.30, 4)
 
     ZC, ZI = 45.0, 29.0
-    m = cover.mesh
+    devices = Group("devices", travel=205, t0=0.20, t1=0.66)      # leave with the cover
+    entries = Group("entries")
+    m = devices.mesh
 
     def collar(x, y):
         revolve(m, "steel", (x, y, ZC), Z, [(0, 0), (21.5, 0), (21.5, 5.5), (0, 5.5)], sides=6, rot=np.pi / 6)
@@ -281,16 +294,13 @@ def kjc(step):
     box(m, "ivory", (48, 52 - 38, ZP + 7.5), (70, 52 + 38, ZP + 58))
     box(m, "ivory", (51, 52 - 20, ZP + 58), (67, 52 + 20, ZP + 72))
 
-    m = body.mesh
+    m = entries.mesh
     sel = (body_pts[:, 2] > -110) & (body_pts[:, 2] < -50)
     ywall = float(body_pts[sel][:, 1].min())
     DOWN = (0, -1, 0)
     for gx in (-48.0, 48.0):
-        revolve(m, "gland", (gx, ywall, -88.0), DOWN, [(0, 0), (19.5, 0), (19.5, 7), (0, 7)], sides=6)
-        revolve(m, "gland", (gx, ywall - 7, -88), DOWN, [(15.5, 0), (15.5, 9)], n=36)
-        revolve(m, "gland", (gx, ywall - 16, -88), DOWN, [(0, 0), (18.5, 0), (18.5, 13), (0, 13)], sides=6, rot=np.pi / 6)
-        revolve(m, "gland", (gx, ywall - 29, -88), DOWN, [(15, 0), (15, 3)] + [(r, 3 + h) for r, h in dome(15, 9, 8) if r >= 8.4] + [(8.4, 11.2)], n=36)
-        revolve(m, "cable", (gx, ywall - 36, -88), DOWN, [(8.2, 0), (8.2, 58), (0, 58)], n=28)
+        place_gland(m, (gx, ywall, -88.0), DOWN)
+        revolve(m, "cable", (gx, ywall - 60, -88), DOWN, [(7.7, 0), (7.7, 44), (0, 44)], n=28)
 
     top = max(bolts, key=lambda b: b[2][0] + b[2][1])       # the bolt nearest the upper right corner
     bi = 3 + [b[1] for b in bolts].index(top[1])
@@ -302,9 +312,9 @@ def kjc(step):
         "devices": [-40.0, 52.0, ZP + 74.0, 2],
         "blocks": [X2 + 15.0, 0.0, 4.0, 1],
         "terminals": [-20.0, -78.0, ZP + 47.0, 2],
-        "entries": [48.0, round(ywall - 22.0, 1), -88.0, 0],
+        "entries": [48.0, round(ywall - 22.0, 1), -88.0, 4 + len(bolts)],
     }
-    groups = [body, cover, plate] + [b[1] for b in bolts]
+    groups = [body, cover, plate] + [b[1] for b in bolts] + [devices, entries]
     return groups, anchors
 
 
@@ -323,44 +333,38 @@ def hexnut(mesh, mat, base, axis, R, h, hole, rot=0.0):
     revolve(mesh, mat, base, axis, [(hole, h), (hole, 0)], n=32)
 
 
+# M20B cable gland: ten bodies along one axis, cached by step_to_npz.py from the STEP file
+GLAND_PARTS = [  # name, material, travel when taken apart, turns
+    ("back nut", "gland", 90, 2.5), ("outer seal", "cable", 63, 0), ("ferrule", "brass", 47.5, 0), ("body", "gland", 44, 0), ("clamping ring", "brass", 14, 0),
+    ("cone", "brass", 0, 0), ("entry", "gland", -21, 0), ("inner seal", "cable", -4, 0), ("washer", "tgrey", -41, 0), ("locknut", "gland", -44, -2.5)]
+
+
+def gland_parts(kind):
+    z = np.load(os.environ.get("KAYSONS_GLAND", os.path.join(HERE, "m20b_%s.npz")) % kind)
+    return [(z[f"{i}_P"], z[f"{i}_N"], z[f"{i}_T"]) for i in range(10)]
+
+
+def place_gland(mesh, base, axis, seat=-38.85):
+    """the gland screwed into a wall at base: its entry flange on the wall, the back nut pointing along axis. Outer parts only."""
+    z = np.array(axis, float); z /= np.linalg.norm(z)
+    a = np.array([1.0, 0, 0]) if abs(z[0]) < 0.9 else np.array([0, 1.0, 0])
+    x = np.cross(a, z); x /= np.linalg.norm(x); R = np.stack([x, np.cross(z, x), z])
+    parts = gland_parts("coarse")
+    for i in (0, 3, 6):
+        P, N, T = parts[i]
+        T = T[P[T][:, :, 2].mean(1) > seat - 0.01]            # the thread inside the wall is not seen
+        P = P - np.array([0, 0, seat])
+        mesh.add(P @ R + np.array(base, float), N @ R, T, "gland")
+
+
 def gland():
-    X = (1, 0, 0)
-    cable = Group("cable")
-    entry = Group("entry", dir=(-1, 0, 0), travel=66, t0=0.0, t1=0.8)
-    seal1 = Group("inner seal", dir=(-1, 0, 0), travel=38, t0=0.1, t1=0.9)
-    cone = Group("cone", dir=(-1, 0, 0), travel=14, t0=0.2, t1=1.0)
-    ring = Group("clamping ring", dir=(1, 0, 0), travel=10, t0=0.2, t1=1.0)
-    mid = Group("body", dir=(1, 0, 0), travel=36, t0=0.1, t1=0.9)
-    seal2 = Group("outer seal", dir=(1, 0, 0), travel=62, t0=0.05, t1=0.85)
-    back = Group("back nut", dir=(1, 0, 0), travel=88, t0=0.0, t1=0.8)
-    # cable: outer sheath, armour, inner sheath
-    revolve(cable.mesh, "cable", (16, 0, 0), X, [(0, 0), (9.2, 0), (9.2, 52), (0, 52)], n=40)
-    revolve(cable.mesh, "steel", (4, 0, 0), X, [(0, 0), (7.6, 0), (7.6, 12), (0, 12)], n=40)
-    revolve(cable.mesh, "tgrey", (-58, 0, 0), X, [(0, 0), (6.3, 0), (6.3, 62), (0, 62)], n=40)
-    # entry body: thread, hexagon, rear thread
-    m = entry.mesh
-    revolve(m, "gland", (-44, 0, 0), X, [(8.0, 0), (10.4, 0)] + thread(10.4, 0.4, 15) + [(10.4, 15)], n=48)
-    revolve(m, "gland", (-44, 0, 0), X, [(8.0, 15), (8.0, 0)], n=32)
-    hexnut(m, "gland", (-29, 0, 0), X, 18.5, 9, 8.0)
-    revolve(m, "gland", (-20, 0, 0), X, [(14.2, 0)] + thread(14.2, 0.3, 15) + [(14.2, 15), (11.2, 15)], n=48)
-    revolve(m, "gland", (-20, 0, 0), X, [(11.2, 15), (11.2, 2), (8.0, 0)], n=40)
-    # inner seal, armour cone and clamping ring
-    revolve(seal1.mesh, "cable", (-17, 0, 0), X, [(6.6, 0), (11.0, 0), (11.0, 9), (6.6, 9), (6.6, 0)], n=40)
-    revolve(cone.mesh, "brass", (-7, 0, 0), X, [(6.9, 0), (10.9, 0), (10.9, 3), (8.6, 12), (6.9, 12), (6.9, 0)], n=40)
-    revolve(ring.mesh, "brass", (3, 0, 0), X, [(9.3, 0), (12.6, 0), (12.6, 5), (9.3, 5), (11.0, 0.6)], n=40)
-    # middle body
-    m = mid.mesh
-    hexnut(m, "gland", (-9, 0, 0), X, 21.0, 12, 14.3)
-    revolve(m, "gland", (3, 0, 0), X, [(14.3, 0), (17.6, 0)] + thread(17.6, 0.3, 13) + [(17.6, 13), (13.0, 13)], n=48)
-    revolve(m, "gland", (3, 0, 0), X, [(13.0, 13), (13.0, 0)], n=40)
-    revolve(seal2.mesh, "cable", (17, 0, 0), X, [(9.4, 0), (12.8, 0), (12.8, 9), (9.4, 9), (9.4, 0)], n=40)
-    # back nut
-    m = back.mesh
-    hexnut(m, "gland", (14, 0, 0), X, 21.0, 14, 17.7)
-    revolve(m, "gland", (28, 0, 0), X, [(17.7, 0), (19.6, 0), (19.6, 2.5)] + [(r, 2.5 + h) for r, h in dome(19.6, 8.5, 8) if r >= 9.6] + [(9.6, 10.6)], n=48)
-    revolve(m, "gland", (28, 0, 0), X, [(9.6, 10.6), (9.6, 0)], n=36)
-    anchors = {"entry": [-34.0, 14.0, 0.0, 1], "seal": [-12.0, 11.0, 0.0, 2], "cone": [-2.0, 10.0, 0.0, 3], "back": [24.0, 17.0, 0.0, 7]}
-    return [cable, entry, seal1, cone, ring, mid, seal2, back], anchors
+    groups = []
+    turn = lambda a: np.column_stack([a[:, 2], a[:, 1], -a[:, 0]])          # the gland lies along x, entry thread to the left
+    for (name, mat, travel, turns), (P, N, T) in zip(GLAND_PARTS, gland_parts("fine")):
+        d = 1 if travel >= 0 else -1
+        g = Group(name, dir=(d, 0, 0), travel=abs(travel), t0=0.0, t1=1.0, spin=abs(turns) * 2 * np.pi)
+        g.mesh.add(turn(P), turn(N), T, mat); groups.append(g)
+    return groups, {"back": [12.0, 14.0, 0.0, 0], "body": [-10.0, 12.0, 0.0, 3], "entry": [-37.0, 12.0, 0.0, 6]}
 
 
 def operators():
@@ -428,9 +432,8 @@ def plug():
     revolve(m, "cable", cc - ax * 5.0, -ax, [(0, 0), (32, 0), (32, 1.5), (0, 1.5)], n=40)
     revolve(m, "bolt", H - sx * 14, sx, [(0, 0), (4.2, 0), (4.2, 28), (0, 28)], n=20)
     # entry at the top
-    hexnut(m, "gland", (0, 62, -37), (0, 1, 0), 17, 9, 9.0)
-    revolve(m, "gland", (0, 71, -37), (0, 1, 0), [(15, 0), (15, 3)] + [(r, 3 + h) for r, h in dome(15, 8, 8) if r >= 8.6] + [(8.6, 10)], n=40)
-    revolve(m, "cable", (0, 78, -37), (0, 1, 0), [(8.4, 0), (8.4, 70), (0, 70)], n=28)
+    place_gland(m, (0, 62, -37), (0, 1, 0))
+    revolve(m, "cable", (0, 121, -37), (0, 1, 0), [(7.7, 0), (7.7, 34), (0, 34)], n=28)
     # plug
     m = pl.mesh
     revolve(m, "block", base + a * 14, a, [(0, 0), (29.5, 0), (29.5, 34)], n=48)
@@ -444,10 +447,115 @@ def plug():
         ang = k * 2 * np.pi / 18
         c = base + a * 76 + 33.2 * (np.cos(ang) * sx + np.sin(ang) * up)
         revolve(m, "paint", c, a, [(0, 0), (2.0, 0), (2.0, 44), (0, 44)], n=8)
-    hexnut(m, "gland", base + a * 138, a, 17, 9, 9.0)
-    revolve(m, "gland", base + a * 147, a, [(15, 0), (15, 3)] + [(r, 3 + h) for r, h in dome(15, 8, 8) if r >= 8.6] + [(8.6, 10)], n=40)
-    revolve(m, "cable", base + a * 154, a, [(8.4, 0), (8.4, 90), (0, 90)], n=28)
+    place_gland(m, base + a * 138, a)
+    revolve(m, "cable", base + a * 197, a, [(7.7, 0), (7.7, 48), (0, 48)], n=28)
     return [socket, pl], {"socket": [46.0, 20.0, -30.0, 0], "plug": [float(v) for v in np.round(base + a * 110 + sx * 33, 1)] + [1]}
+
+
+def tools():
+    """the equipment of the process scenes, every group about its own origin; process.js places and moves them. Millimetres, y up."""
+    Y, X = (0, 1, 0), (1, 0, 0)
+    G = {}
+    def new(name): G[name] = Group(name); return G[name].mesh
+    # ladle: turns about its spout lip at the origin; the pot stands to the right of it
+    m = new("ladle"); c = (86.0, -8.0, 0.0)
+    revolve(m, "iron", (c[0], c[1] - 118, 0), Y, [(0, 0), (56, 0), (62, 8), (72, 118), (76, 118), (76, 124), (66, 124)], n=64)
+    revolve(m, "lining", (c[0], c[1] - 118, 0), Y, [(66, 124), (60, 60)], n=64)
+    revolve(m, "iron", (c[0], c[1] - 40, 0), Y, [(69.5, 0), (73, 0), (73, 14), (70.3, 14)], n=64)
+    tube(m, "iron", [(24, -14, -15), (4, -7, -12), (-2, 0, -7)], 4.0, n=10); tube(m, "iron", [(24, -14, 15), (4, -7, 12), (-2, 0, 7)], 4.0, n=10)
+    tube(m, "lining", [(30, -15, 0), (14, -8.5, 0), (-1, -3, 0)], 10.0, n=16)
+    for sz in (-1, 1):
+        revolve(m, "ground", (c[0], c[1] - 30, sz * 70), (0, 0, sz), [(0, 0), (11, 0), (11, 26), (0, 26)], n=28)
+    m = new("ladle melt"); revolve(m, "melt", (c[0], c[1] - 14, 0), Y, [(61, 0), (0, 0.5)], n=48)
+    m = new("bail")                                       # hangs from the crane, always upright; origin at the trunnion axis
+    for sz in (-1, 1):
+        box(m, "iron", (-9, -14, sz * 88 - 4), (9, 150, sz * 88 + 4))
+    box(m, "iron", (-11, 146, -94), (11, 164, 94))
+    revolve(m, "ground", (0, 164, 0), Y, [(8, 0), (8, 200), (0, 200)], n=20)
+    m = new("stream"); revolve(m, "melt", (0, -1, 0), Y, [(4.2, 0), (5.4, 1)], n=20)      # one millimetre long, stretched to length
+    # mould: two flasks filled with sand
+    W, D = 212.0, 262.0
+    def flask(name, h, top):
+        m = new(name)
+        box(m, "iron", (-W, 0, -D), (W, h, -D + 14)); box(m, "iron", (-W, 0, D - 14), (W, h, D)); box(m, "iron", (-W, 0, -D + 14), (-W + 14, h, D - 14)); box(m, "iron", (W - 14, 0, -D + 14), (W, h, D - 14))
+        for yy in (0, h - 12):
+            box(m, "iron", (-W - 10, yy, -D - 10), (W + 10, yy + 12, -D)); box(m, "iron", (-W - 10, yy, D), (W + 10, yy + 12, D + 10)); box(m, "iron", (-W - 10, yy, -D), (-W, yy + 12, D)); box(m, "iron", (W, yy, -D), (W + 10, yy + 12, D))
+        for k in (-120, 0, 120):
+            box(m, "iron", (k - 4, 12, D), (k + 4, h - 12, D + 8)); box(m, "iron", (k - 4, 12, -D - 8), (k + 4, h - 12, -D)); box(m, "iron", (W, 12, k * 1.35 - 4), (W + 8, h - 12, k * 1.35 + 4)); box(m, "iron", (-W - 8, 12, k * 1.35 - 4), (-W, h - 12, k * 1.35 + 4))
+        for sz in (-1, 1):
+            revolve(m, "ground", (0, h / 2, sz * (D + 8)), (0, 0, sz), [(15, 0), (15, 22), (20, 22), (20, 27), (0, 27)], n=28)
+        box(m, "sand", (-W + 14, 2, -D + 14), (W - 14, h - top, D - 14))
+        return m
+    m = flask("drag", 130.0, 4.0); box(m, "cavity", (-140, 125.8, -186), (140, 126.4, 186))
+    m = flask("cope", 130.0, 5.0)
+    revolve(m, "sand", (-96, 124, 0), Y, [(36, 0), (32, 13), (26, 13), (12, 2)], n=40); revolve(m, "hollow", (-96, 124, 0), Y, [(26, 3), (0, 2.6)], n=40)
+    revolve(m, "sand", (96, 124, 0), Y, [(20, 0), (17, 8), (12, 8), (10, 1.6)], n=32); revolve(m, "hollow", (96, 124, 0), Y, [(12, 2), (0, 1.8)], n=32)
+    m = new("cup melt"); revolve(m, "melt", (-96, 0, 0), Y, [(25, 0), (0, 0.6)], n=36)
+    m = new("riser melt"); revolve(m, "melt", (96, 0, 0), Y, [(11.4, 0), (0, 0.4)], n=28)
+    # machining: table with T slots, clamps, spindle and face mill (tip of the cutter at the origin)
+    m = new("table"); TW, TD = 300.0, 236.0
+    box(m, "machine", (-TW, -46, -TD), (TW, -14, TD))
+    ys = [-TD, -150, -50, 50, 150, TD]
+    for a, b in zip(ys[:-1], ys[1:]):
+        box(m, "ground", (-TW, -14, a + (0 if a == -TD else 9)), (TW, 0, b - (0 if b == TD else 9)))
+    box(m, "hollow", (-TW + 0.5, -14, -TD + 1), (TW - 0.5, -12.5, TD - 1))
+    m = new("clamp")                                      # origin where the strap meets the lug; strap runs towards +x
+    box(m, "iron", (-16, 0, -14), (84, 15, 14)); box(m, "iron", (58, -LUG, -13), (82, 0, 13))
+    revolve(m, "ground", (30, 15, 0), Y, [(0, 0), (13, 0), (13, 12), (0, 12)], sides=6); revolve(m, "ground", (30, 27, 0), Y, [(7, 0), (7, 16), (0, 16)], n=24)
+    revolve(m, "ground", (30, -LUG, 0), Y, [(7, 0), (7, LUG)], n=24)
+    m = new("cutter")
+    revolve(m, "polymer", (0, 6, 0), Y, [(0, 0), (27, 0), (30, 4), (30, 30), (22, 38), (0, 38)], n=56)
+    for k in range(6):
+        t = k * np.pi / 3; u = np.array([np.cos(t), 0, np.sin(t)]); v = np.array([-np.sin(t), 0, np.cos(t)])
+        P = [];
+        lo, hi = (17, 0.0, -3.2), (33.5, 17.0, 3.2)
+        tmp = Mesh(); box(tmp, "insert", lo, hi); p, n, _ = tmp.arrays(); R = np.stack([u, np.array([0, 1.0, 0]), v]); m.tri(p.astype(float) @ R, n.astype(float) @ R, "insert")
+        tmp = Mesh(); box(tmp, "ground", (12, 8, 3.2), (31, 30, 9)); p, n, _ = tmp.arrays(); m.tri(p.astype(float) @ R, n.astype(float) @ R, "ground")
+    revolve(m, "ground", (0, 44, 0), Y, [(15, 0), (15, 26), (31, 26), (31, 34), (27, 37), (31, 40), (31, 48), (0, 48)], n=48)
+    m = new("spindle")
+    revolve(m, "ground", (0, 92, 0), Y, [(0, 0), (40, 0), (44, 5), (44, 30), (60, 34), (60, 40)], n=64)
+    revolve(m, "machine", (0, 132, 0), Y, [(62, 0), (66, 4), (66, 90), (74, 98), (74, 420), (0, 420)], n=64)
+    revolve(m, "ground", (0, 206, 0), Y, [(66.3, 0), (67.4, 1), (67.4, 9), (66.3, 10)], n=64)
+    for sx in (-1, 1):
+        tube(m, "polymer", [(sx * 48, 238, 48), (sx * 56, 196, 54), (sx * 50, 110, 48), (sx * 34, 62, 34)], 4.2, n=12)
+    # finishing: rail with hooks, powder gun (nozzle tip at the origin, pointing to -z)
+    m = new("rail"); box(m, "iron", (-420, 152, -8), (420, 178, 8)); box(m, "iron", (-420, 146, -24), (420, 152, 24)); box(m, "iron", (-420, 178, -24), (420, 184, 24))
+    for sx in (-1, 1):
+        tube(m, "ground", [(sx * 112.5, 148, 0), (sx * 112.5, 70, 0), (sx * 112.5, 12, 0), (sx * 112.5, -1, 5), (sx * 112.5, 0, 12), (sx * 112.5, 9, 17)], 3.4, n=12)
+    m = new("gun"); Zp = (0, 0, 1)
+    revolve(m, "polymer", (0, 0, 0), Zp, [(3, 0), (9, 1), (13, 22), (13, 40)], n=36)
+    revolve(m, "machine", (0, 0, 40), Zp, [(15, 0), (17, 3), (17, 100), (20, 104), (20, 176), (15, 184), (0, 184)], n=44)
+    revolve(m, "gunblue", (0, 0, 60), Zp, [(17.4, 0), (17.9, 1), (17.9, 26), (17.4, 27)], n=44)
+    hd = np.array([0, -1.0, 0.24]); hd /= np.linalg.norm(hd)
+    revolve(m, "gunblue", np.array([0, -10.0, 170.0]), hd, [(0, 0), (17, 0), (18, 30), (16, 108), (13, 114), (0, 114)], n=40)
+    tube(m, "gunblue", [(0, -16, 134), (0, -36, 130), (0, -52, 140)], 4.0, n=12)
+    e0 = np.array([0, -10.0, 170.0]) + hd * 112
+    tube(m, "polymer", [tuple(e0), tuple(e0 + [0, -60, 22]), tuple(e0 + [10, -150, 70]), tuple(e0 + [60, -230, 130])], 9.0, n=14)
+    # testing: an insulation tester with ten segments on its screen, and two leads (origin at the foot of the tester)
+    m = new("tester")
+    box(m, "polymer", (-104, 0, -66), (104, 26, 66)); box(m, "gunblue", (-98, 26, -60), (98, 138, 52)); box(m, "polymer", (-104, 120, -66), (104, 146, 58))
+    box(m, "polymer", (-88, 34, 52), (88, 114, 56)); box(m, "screen", (-78, 70, 56), (78, 106, 57.2))
+    for kx, mat in ((-62, "red"), (-36, "black")):
+        revolve(m, mat, (kx, 50, 56), Zp, [(8, 0), (8, 9), (4, 9), (4, 4)], n=28)
+    revolve(m, "machine", (30, 51, 56), Zp, [(0, 0), (12.5, 0), (11.5, 11), (0, 11)], n=40); box(m, "polymer", (28.8, 51, 67), (31.2, 62, 67.8))
+    revolve(m, "nogreen", (62, 51, 56), Zp, [(8, 0), (8, 4)] + [(r, 4 + h) for r, h in dome(8, 1.6)], n=32)
+    tube(m, "polymer", [(-60, 144, -4), (-60, 172, -4), (60, 172, -4), (60, 144, -4)], 6.0, n=14)
+    for k in range(10):
+        m = new("seg%d" % k); box(m, "seg", (-71 + k * 14.4, 76, 57.2), (-60.5 + k * 14.4, 84 + k * 1.75, 58.4))
+    order = ["ladle", "ladle melt", "bail", "stream", "drag", "cope", "cup melt", "riser melt", "table", "clamp", "cutter", "spindle", "rail", "gun", "tester"] + ["seg%d" % k for k in range(10)]
+    # leads: from the tester's sockets to a terminal and to the earth lug, in the enclosure's own frame with the tester standing at TESTER
+    T = np.array(TESTER)
+    m = new("leads")
+    tube(m, "wred", [tuple(T + [-62, 50, 66]), tuple(T + [-66, 46, 120]), (150, -150, 90), (60, -120, 60), (12, -92, 0), (6, -86, -78)], 3.6, n=12)
+    tube(m, "wblack", [tuple(T + [-36, 50, 66]), tuple(T + [-34, 44, 124]), (238, -120, 130), (190, -78, 40), (150, -88, -70), (134, -97, -122)], 3.6, n=12)
+    revolve(m, "red", (6, -86, -84), (0, 0.05, 1), [(2, 0), (4, 6), (6, 14), (6, 46), (3.6, 52)], n=20)
+    revolve(m, "black", (123, -101, -166), np.array([12.0, 4, 44]), [(2, 0), (4, 5), (6, 12), (6, 40), (3.6, 46)], n=20)
+    order.append("leads")
+    return [G[n] for n in order], {"tip": [0.0, 0.0, 0.0, 0]}
+
+
+LUG = 6.0            # height of the mounting lug above the machine table
+TESTER = (318.0, -232.0, 40.0)
 
 
 def cluster(P, N, T, cell):
@@ -508,12 +616,12 @@ def head():
 
 if __name__ == "__main__":
     step, out = sys.argv[1], sys.argv[2]
-    only = sys.argv[3:] or ["kjc", "gland", "operators", "plug", "head"]
+    only = sys.argv[3:] or ["kjc", "gland", "operators", "plug", "head", "tools"]
     os.makedirs(out, exist_ok=True)
     if "kjc" in only:
         g, a = kjc(step); export("kjc", g, a, os.path.join(out, "kjc.k3d"), L=float(os.environ.get("KJC_L", "16")), ao_dist=75.0, extra={"source": "STEP"})
     if "family" in only:
         g, a = family(); export("family", g, a, os.path.join(out, "family.k3d"), L=40.0, ao_dist=160.0, ao_samples=96, extra={"source": "STEP"})
-    for nm, fn, L, D in (("gland", gland, 6.0, 26.0), ("operators", operators, 9.0, 40.0), ("plug", plug, 9.0, 45.0), ("head", head, 8.0, 40.0)):
+    for nm, fn, L, D in (("gland", gland, 5.0, 20.0), ("operators", operators, 9.0, 40.0), ("plug", plug, 9.0, 45.0), ("head", head, 8.0, 40.0), ("tools", tools, 48.0, 60.0)):
         if nm in only:
-            g, a = fn(); export(nm, g, a, os.path.join(out, nm + ".k3d"), L=L, ao_dist=D, extra={"source": "STEP" if nm == "head" else "illustration"})
+            g, a = fn(); export(nm, g, a, os.path.join(out, nm + ".k3d"), L=L, ao_dist=D, extra={"source": "STEP" if nm in ("head", "gland") else "illustration"})

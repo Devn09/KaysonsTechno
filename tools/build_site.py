@@ -1,4 +1,4 @@
-"""Generates the Kaysons static site (version 11). Usage, from the site folder:
+"""Generates the Kaysons static site (version 12). Usage, from the site folder:
 
     python tools/build_site.py .
 
@@ -13,7 +13,7 @@ import sys
 sys.dont_write_bytecode = True
 from catalogue import GROUPS, RANGES  # noqa: E402
 
-VER = "11.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
+VER = "12.0"  # appended to the stylesheet and script addresses so browsers fetch the new files after an update
 SITE = "https://www.kaysonstechno.com/"
 MAPS = "https://maps.app.goo.gl/dc6hkpB1cHCBP7jx9?g_st=ic"
 MAP_EMBED = "https://www.google.com/maps?q=Kaysons%20Techno%20Equipments%20Pvt.%20Ltd.%2C%201802%2F7%2C%20Phase%20IV%2C%20GIDC%20Estate%2C%20Vitthal%20Udyognagar%2C%20Gujarat%20388121&output=embed"
@@ -50,7 +50,7 @@ def header(current):
 <div class="progress" aria-hidden="true"></div>
 <header class="hdr">
   <div class="wrap hdr-in">
-    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd."></a>
+    <a class="brand" href="index.html" aria-label="Kaysons Techno Equipments Private Limited, home"><img class="for-night" src="assets/kaysons-logo-dark.png" width="1000" height="186" alt="Kaysons Techno Equipments Pvt. Ltd."><img class="for-day" src="assets/kaysons-logo-light.png" width="1000" height="186" alt="" aria-hidden="true"></a>
     <nav class="nav" aria-label="Main">{links}</nav>
     <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu">Menu</button>
   </div>
@@ -117,7 +117,7 @@ def page(path, title, description, current, main, cta=None, extra_head="", scrip
 <title>{e(title)}</title>
 <meta name="description" content="{e(description)}">
 {robots}
-<meta name="theme-color" content="#0b0908">
+<meta name="theme-color" content="#10171c">
 <link rel="icon" href="kaysons-mark.png" type="image/png">
 <link rel="apple-touch-icon" href="kaysons-mark.png">
 <meta property="og:type" content="website">
@@ -125,7 +125,8 @@ def page(path, title, description, current, main, cta=None, extra_head="", scrip
 <meta property="og:description" content="{e(description)}">
 <meta property="og:url" content="{canonical}">
 <meta property="og:image" content="{SITE}kaysons-logo.jpg">
-<link rel="preload" href="assets/fonts/archivo-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-latin-400.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="assets/fonts/barlow-latin-500.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="kaysons.css?v={VER}">
 {HEAD_JS}
 {extra_head}<script src="site-config.js" defer></script>
@@ -142,9 +143,9 @@ def page(path, title, description, current, main, cta=None, extra_head="", scrip
 '''
 
 
-def phead(label, h1, lead="", cls="display", extra=""):
+def phead(label, h1, lead="", cls="display", extra="", hour="dusk"):
     lead_html = f'<p class="lead" data-reveal style="--i:2">{lead}</p>' if lead else ""
-    return f'''<section class="phead">
+    return f'''<section class="phead" data-hour="{hour}">
   <div class="wrap">
     <h1 class="{cls}" data-lines>{h1}</h1>
     {lead_html}{extra}
@@ -166,87 +167,79 @@ def tags(name, items):
 
 
 # the giant word behind each product, and its width in ems in the display type (measured from the font), so that it always fills the line
-WORDS = {"enclosures": ("Enclosures", 4.79), "cable-glands-accessories": ("Cable glands", 5.39), "plugs-sockets": ("Plugs &amp; sockets", 6.51),
-         "cover-mounting-accessories": ("Cover devices", 5.68), "sensor-heads": ("Sensor heads", 5.45)}
-FORGE = [("Pour", "Castings are poured in the Kaysons foundry. A spectrometer checks every heat."),
-         ("Machine", "Joints and threads are cut on vertical machining centres."),
-         ("Coat", "Powder coated or painted, in the colour specified."),
-         ("Fit and test", "Mounting plate, operators and fasteners go in. The finished unit is tested before release.")]
+# the hour in which each product group is shown; the page writes in ink during the day
+HOUR = {"enclosures": "dawn", "cable-glands-accessories": "morning", "plugs-sockets": "noon", "cover-mounting-accessories": "afternoon", "sensor-heads": "dusk"}
+DAY = ("morning", "noon", "afternoon")
 
 
 def home():
-    words, panels, ticks = "", "", ""
+    panels, ticks = "", ""
     for i, g in enumerate(GROUPS):
         n = sum(1 for r in RANGES if r["group"] == g["id"])
-        word, w = WORDS[g["id"]]
         href = f'products.html#group-{g["id"]}'
-        words += f'<div class="word word-group" data-word="{i}" style="--w:{w}"><span>{word}</span></div>'
-        panels += f'''<li class="grp" data-object="{STAGE_OBJECT[g["id"]]}">
+        panels += f'''<li class="grp" data-object="{STAGE_OBJECT[g["id"]]}" data-at="{HOUR[g["id"]]}">
           <h3>{e(g["title"])}</h3>
           <p>{e(g["lead"])}</p>
           <a class="btn btn-ghost" href="{href}">{"See the range" if n == 1 else f"See all {n} ranges"} {ARROW}</a>
         </li>'''
         ticks += f'<li><button type="button" data-go="{i}"><i aria-hidden="true"></i><span>{e(g["title"])}</span></button></li>'
-    forge = "".join(f'<li><h3>{e(t)}</h3><p>{e(x)}</p></li>' for t, x in FORGE)
     sectors = "".join(f"<li>{e(x)}</li>" for x in ["Oil and gas", "Refineries", "Petrochemicals", "Chemicals", "Pharmaceuticals", "Mining", "Power", "Process industries"])
     approvals = "".join(f"<li>{n}</li>" for n in ["IECEx", "ATEX", "JPEx", "PESO", "DGMS", "EIL"])
-    main = f'''<div class="stage-wrap" aria-hidden="true">
-  <div class="word word-hero"><span>Flame</span><span>proof</span></div>{words}
+    main = f'''<div class="sky" data-sky data-hour="night" aria-hidden="true"></div>
+<div class="stage-wrap" aria-hidden="true">
   <div class="stage-glow"></div><div class="stage-floor"></div>
   <canvas class="stage" id="stage" data-ver="{VER}"></canvas>
-  <canvas class="bloom"></canvas><canvas class="sparks"></canvas>
 </div>
 <section class="ch ch-hero" id="top" data-cursor="Drag">
   <figure class="still still-hero"><img src="assets/hero/kjc-outside.webp" srcset="assets/hero/kjc-outside-900.webp 900w, assets/hero/kjc-outside.webp 1500w" sizes="(min-width: 900px) 40vw, 80vw" width="1500" height="1875" alt="Kaysons flameproof enclosure with indicator lamps, push buttons, a selector switch and an emergency stop fitted in the cover" fetchpriority="high" decoding="async"></figure>
   <div class="wrap hero-foot">
     <div class="hero-text">
-      <h1>Flameproof equipment, poured, machined and tested by Kaysons</h1>
-      <p>Enclosures, cable glands, plugs and sockets, control stations and sensor heads for hazardous areas. Made in Vitthal Udyognagar, Gujarat, since 1996.</p>
+      <h1>Flameproof equipment, on duty day and night</h1>
+      <p>Enclosures, cable glands, plugs and sockets, control stations and sensor heads for hazardous areas. Made by Kaysons in Vitthal Udyognagar, Gujarat.</p>
     </div>
-    <div class="hero-act">
-      <div class="btn-row"><a class="btn" href="products.html">See the products {ARROW}</a><a class="btn btn-ghost" href="contact.html">Send an enquiry</a></div>
-      <p class="hud-hint"><span data-hint data-fine="Drag to turn it. Move over it to look inside." data-touch="Swipe to turn it."></span></p>
-    </div>
+    <div class="hero-act btn-row"><a class="btn" href="products.html">See the products {ARROW}</a><a class="btn btn-ghost" href="contact.html">Send an enquiry</a></div>
   </div>
-</section>
-<section class="yard" id="works">
-  <figure class="yard-photo" data-reveal="clip"><div class="works-img" data-parallax="6">{WORKS_IMG}</div></figure>
-  <div class="yard-copy">
-    <h2 class="display-2" data-lines>Thirty years, one trade</h2>
-    <p class="lead" data-reveal>Kaysons has made flameproof and increased-safety electrical equipment on this site since 1996. Design, foundry, machining, finishing, assembly and testing share one address.</p>
-    <dl class="rows" data-reveal>
-      <div><dt>Works</dt><dd>Vitthal Udyognagar, Gujarat, India</dd></div>
-      <div><dt>Coordinates</dt><dd>{COORDS}</dd></div>
-      <div><dt>Time there now</dt><dd><span data-clock>--:--</span> IST</dd></div>
-    </dl>
-    <div class="btn-row" data-reveal><a class="btn btn-ghost" href="about.html">About Kaysons {ARROW}</a><a class="btn btn-ghost" href="{MAPS}" target="_blank" rel="noopener noreferrer">Open in Google Maps {UPRIGHT}</a></div>
-  </div>
+  <p class="hud-hint"><span data-hint data-fine="Drag to turn it. Move over it to look inside." data-touch="Swipe to turn it."></span></p>
 </section>
 <section class="ch ch-range" id="groups" aria-label="Product groups">
   <div class="ch-pin" data-cursor="Drag">
     <h2 class="range-title">What Kaysons makes</h2>
     <ol class="wrap grps">{panels}</ol>
-    <ol class="wrap ticks" aria-label="Go to a product group">{ticks}</ol>
+    <div class="wrap ticks-wrap"><ol class="ticks" aria-label="Go to a product group">{ticks}</ol></div>
   </div>
 </section>
-<section class="ch ch-forge" id="made">
+<section class="ch ch-open" id="made">
   <div class="ch-pin" data-cursor="Drag">
-    <div class="wrap forge-copy">
+    <div class="wrap open-copy">
       <h2 class="display-2">Made under one roof</h2>
-      <ol class="forge">{forge}</ol>
-      <p class="forge-link"><a class="link" href="about.html#process">From drawing to final test {ARROW}</a></p>
+      <p class="lead">Design, foundry, machining, finishing, assembly and testing share one address, from the first drawing to the finished unit.</p>
+      <a class="btn btn-ghost" href="about.html#process">See how it is made {ARROW}</a>
     </div>
     <figure class="still"><img src="assets/hero/kjc-apart.webp" width="1400" height="1000" alt="A Kaysons enclosure taken apart: fasteners, cover with operators, mounting plate and body" loading="lazy" decoding="async"></figure>
     {tags("apart", [("bolts", "Cover fasteners"), ("cover", "Cover and operators"), ("plate", "Mounting plate"), ("body", "Body")])}
   </div>
 </section>
-<section class="marks-big" id="approved">
+<section class="yard" id="works">
+  <div class="wrap yard-grid">
+    <figure class="yard-photo" data-reveal><div class="works-img" data-parallax="6">{WORKS_IMG}</div></figure>
+    <div class="yard-copy">
+      <h2 class="display-2" data-lines>Thirty years, one trade</h2>
+      <p class="lead" data-reveal>Kaysons has made flameproof and increased-safety electrical equipment on this site since 1996.</p>
+      <dl class="rows" data-reveal>
+        <div><dt>Works</dt><dd>Vitthal Udyognagar, Gujarat, India</dd></div>
+        <div><dt>Coordinates</dt><dd>{COORDS}</dd></div>
+        <div><dt>Time there now</dt><dd><span data-clock>--:--</span> IST</dd></div>
+      </dl>
+      <div class="btn-row" data-reveal><a class="btn btn-ghost" href="about.html">About Kaysons {ARROW}</a><a class="btn btn-ghost" href="{MAPS}" target="_blank" rel="noopener noreferrer">Open in Google Maps {UPRIGHT}</a></div>
+    </div>
+  </div>
+</section>
+<section class="approved" id="approved">
   <div class="wrap">
     <h2 class="display-2" data-lines>Approvals</h2>
     <ul class="mk" data-reveal>{approvals}</ul>
     <p class="mk-note">Approvals depend on the model and its configuration. <a class="link" href="about.html#approvals">Quality and approvals {ARROW}</a></p>
-    <h2 class="ind-h">Industries served</h2>
-    <ul class="ind">{sectors}</ul>
+    <div class="ind-row"><h2 class="ind-h">Industries served</h2><ul class="ind">{sectors}</ul></div>
   </div>
 </section>'''
     return page("index.html", "Kaysons Techno Equipments | Flameproof equipment for hazardous areas",
@@ -270,7 +263,7 @@ def sheet(r):
   <a class="scrim" href="#_" tabindex="-1" aria-label="Close" data-cursor="Close"></a>
   <div class="sheet-panel">
     <a class="sheet-close" href="#_">Close {CLOSE}</a>
-    {photo(r.get("image"), r.get("alt", r["title"]), tag="div")}
+    {photo(r.get("image"), r.get("alt", r["title"]), tag="div", attrs=f' data-hour="{HOUR[r["group"]]}"')}
     <div class="sheet-body">
       <p class="label">{e(GROUP_TITLE[r["group"]])}</p>
       <h2 id="t-{r["id"]}">{e(r["title"])}</h2>
@@ -305,7 +298,7 @@ def products():
         links = "".join(f'<li><a href="#{r["id"]}" data-cursor="Open"><span>{e(r["title"])}</span>{PLUS}</a></li>' for r in rs)
         n = len(rs)
         opened = i == 0
-        panels += f'''<article class="acc-item{" is-open" if opened else ""}" id="group-{g["id"]}" data-group="{g["id"]}">
+        panels += f'''<article class="acc-item{" is-open" if opened else ""}{" is-day" if HOUR[g["id"]] in DAY else ""}" id="group-{g["id"]}" data-group="{g["id"]}" data-hour="{HOUR[g["id"]]}">
       {photo(g.get("image_wide", g.get("image")), g.get("alt", g["title"]), tag="div", attrs=(f' style="{g["style"]}"' if g.get("style") else "")).replace("<img ", f'<picture><source media="(max-width: 899px)" srcset="{PHONE_PIC[g["id"]]}"><img ', 1).replace("</div>", "</picture></div>", 1)}
       <h2 class="acc-h"><button class="acc-head" type="button" aria-expanded="{"true" if opened else "false"}" aria-controls="acc-{g["id"]}"><span class="acc-num">{i + 1:02d}</span><span class="acc-title">{e(g["title"])}</span><span class="acc-count">{n} {"range" if n == 1 else "ranges"}</span></button></h2>
       <div class="acc-body" id="acc-{g["id"]}">
@@ -317,7 +310,7 @@ def products():
     </article>'''
     sheets = "".join(sheet(r) for r in RANGES)
     main = phead("Products", "Everything for the hazardous area",
-                 "Five product groups cover the electrical installation: enclosure, cable entry, connection, control and sensing.")
+                 "Five product groups cover the electrical installation: enclosure, cable entry, connection, control and sensing.", hour="night")
     main += f'''<section class="acc-wrap" aria-label="Product groups">
   <div class="wrap">
     <div class="acc" data-accordion data-reveal>{panels}</div>
@@ -334,13 +327,15 @@ def products():
 
 PROCESS = [
     ("design", "Design", "Each order starts from the specification, the area classification and the cable schedule. A general arrangement drawing is approved before manufacture.",
-     "assets/process/design.webp", "Enclosure shown transparent, with the mounting plate and the components inside"),
-    ("cast", "Cast and machine", "Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry, every heat verified by spectrometer, then machined on vertical machining centres.",
-     "assets/process/cast.webp", "Enclosure as a raw casting, its lower half still glowing"),
+     "assets/process/design.webp", "The enclosure on the design screen, cut open by a section plane"),
+    ("cast", "Cast", "Aluminium alloy and stainless-steel castings are poured in the Kaysons foundry. Every heat is verified by spectrometer.",
+     "assets/process/cast.webp", "Metal poured from a ladle into a mould"),
+    ("machine", "Machine", "Joint faces, bores and threads are cut on vertical machining centres.",
+     "assets/process/machine.webp", "A face mill running round the joint face of a cast enclosure body"),
     ("finish", "Finish", "Powder coating, liquid painting, pickling and passivation in the works, in the colour specified.",
-     "assets/process/finish.webp", "Enclosure assembled, seen from the hinge side"),
+     "assets/process/finish.webp", "A powder gun coating the enclosure"),
     ("test", "Test", "Joints, threads and coatings are gauged. Assembled equipment is tested for dielectric strength and insulation resistance before release.",
-     "assets/process/test.webp", "Enclosure assembled, seen from the front"),
+     "assets/process/test.webp", "An insulation tester connected to the finished enclosure"),
 ]
 
 
@@ -357,7 +352,7 @@ def about():
           <div class="proc-body" id="proc-{key}"><p>{e(text)}</p></div>
           <i class="proc-bar" aria-hidden="true"></i>
         </li>'''
-    main = f'''<section class="phead about-head">
+    main = f'''<section class="phead about-head" data-hour="dusk">
   <div class="wrap about-head-grid">
     <div>
       <h1 class="display" data-lines>One trade since 1996</h1>
@@ -369,10 +364,10 @@ def about():
 <section class="facts" aria-label="Kaysons in figures">
   <div class="wrap">
     <dl class="facts-row" data-stagger>
-      <div><dt>Established</dt><dd data-count="1996" data-from="1966">1996</dd><p>On 13 February, at Vitthal Udyognagar.</p></div>
+      <div><dt>Established</dt><dd data-count="1996" data-from="1966">1996</dd><p>The year Kaysons was founded.</p></div>
       <div><dt>Years</dt><dd data-count="{years}" data-years="1996">{years}</dd><p>Of making equipment for hazardous areas.</p></div>
       <div><dt>Ranges</dt><dd data-count="{len(RANGES)}">{len(RANGES)}</dd><p>In five product groups, from enclosures to sensor heads.</p></div>
-      <div><dt>Site</dt><dd data-count="1">1</dd><p>For design, foundry, machining, finishing, assembly and test.</p></div>
+      <div><dt>Site</dt><dd data-count="1">1</dd><p>Every step of manufacture in one place.</p></div>
     </dl>
   </div>
 </section>
@@ -381,7 +376,7 @@ def about():
     <p class="label c-label" data-reveal>Company</p>
     <div class="story c-main" data-stagger>
       <p>Kaysons was established on 13 February 1996 at Vitthal Udyognagar, in the Anand district of Gujarat. The registered office and the works share one site.</p>
-      <p>Design, foundry, machining, finishing, assembly and testing answer to one management, so the certified design and the finished product stay under a single quality system.</p>
+      <p>One management answers for the work from drawing to dispatch, so the certified design and the finished product stay under a single quality system.</p>
     </div>
   </div>
 </section>
@@ -394,11 +389,11 @@ def about():
         <button class="proc-arrow" type="button" data-proc-prev aria-label="Previous stage"><svg class="ico" viewBox="0 0 20 20" aria-hidden="true"><path d="M17 10H3M9 4l-6 6 6 6"/></svg></button>
         <button class="proc-arrow" type="button" data-proc-next aria-label="Next stage">{ARROW}</button>
         <button class="proc-play" type="button" data-proc-play aria-pressed="true">Pause</button>
-        <p class="proc-count" data-proc-count aria-live="polite">01 / 04</p>
+        <p class="proc-count" data-proc-count aria-live="polite">01 / 05</p>
       </div>
     </div>
     <div class="viewer" data-viewer="process" data-ver="{VER}" data-cursor="Drag">
-      <div class="viewer-glow" aria-hidden="true"></div>
+      <div class="viewer-sky" data-proc-sky data-hour="night" aria-hidden="true"></div>
       <img class="viewer-still" data-proc-still src="{PROCESS[0][3]}" width="1200" height="900" alt="{e(PROCESS[0][4])}" loading="lazy" decoding="async">
     </div>
   </div>
@@ -419,7 +414,7 @@ def about():
     return page("about.html", "About us | Kaysons Techno Equipments",
                 "Kaysons Techno Equipments Private Limited, established 1996 at Vitthal Udyognagar, Gujarat: the company, how its equipment is made, quality and approvals.",
                 "about", main, cta=("Come and see the works", "Find us on the map", "contact.html#works"),
-                scripts=f'<script src="stage.js?v={VER}" defer></script>\n<script src="about.js?v={VER}" defer></script>\n')
+                scripts=f'<script src="stage.js?v={VER}" defer></script>\n<script src="process.js?v={VER}" defer></script>\n<script src="about.js?v={VER}" defer></script>\n')
 
 
 def field(fid, name, label, kind="text", required=False, autocomplete="", maxlength=160, extra=""):
@@ -445,7 +440,7 @@ def contact():
             opts += f'<optgroup label="{e(g["title"])}">' + "".join(f'<option value="{r["id"]}">{e(r["title"])}</option>' for r in rs) + "</optgroup>"
     where = f'''<p class="where" data-reveal style="--i:3"><i></i><span>Works: Vitthal Udyognagar, Gujarat, India</span><a class="link" href="#works">Show on map {ARROW}</a></p>'''
     main = phead("Contact", "Talk to the sales office",
-                 "Send the specification, the area classification and the cable schedule. The enquiry form below asks for them step by step.", extra=where)
+                 "Send the specification, the area classification and the cable schedule. The enquiry form below asks for them step by step.", extra=where, hour="dawn")
     step1 = f'''<fieldset class="step" data-step="1">
       <legend><b>1</b>Contact</legend>
       <div class="f-row">{field("company", "company", "Company", required=True, autocomplete="organization")}{field("from-name", "from_name", "Contact person", required=True, autocomplete="name", maxlength=100)}</div>

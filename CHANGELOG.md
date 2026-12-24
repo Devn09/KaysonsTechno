@@ -1,3 +1,15 @@
+# Version 12 — 25 December 2026
+
+Requested: version 11 was too bold; the way one product becomes the next was liked, but quieter; a different concept; the supplied M20B cable gland to be used on the site; the process stages to show the work they describe.
+
+- New idea: a day. Flameproof equipment is on duty at every hour, so the home page passes from night through dawn, morning, noon, afternoon and dusk, and each product stands in the light of its hour. One product still turns into the next, now slowly and in plain satin metal, without fire, sparks or giant words.
+- New look on every page: slate and white, one small red mark, colours taken from the sky; Barlow as the only typeface; sentence case; thin lines; quiet buttons. By day the page writes in ink and the header shows the logo for light grounds.
+- The real cable gland: `M20B.step` (ten parts) replaces the stand-in on the home page and the products page, and is fitted to the entries of the enclosure and the plug.
+- About, "From drawing to final test": five live scenes instead of four poses. Design: the enclosure on a design screen with grid, dimensions and a moving section plane. Cast: a ladle pours, the mould opens, the casting comes out. Machine: a face mill runs round the joint face. Finish: a powder gun coats the bare metal. Test: an insulation tester is connected and its reading builds up, then the cover closes. New files `process.js` and `assets/models/tools.js`.
+- Home: the first screen, the five groups, the enclosure opening ("Made under one roof"), the works, approvals and industries. The four forging stages moved to the About page as the scenes above, so nothing is told twice.
+- Products: every tile of the accordion and every range sheet stands in the light of its hour.
+- Corrected: the cover screws now turn the right way when they come out; small grey text has a contrast of at least 4.5 to 1 at every hour.
+
 # Version 11 — 23 December 2026
 
 Requested: forget the skills and references used before, start from one goal (a website for Kaysons, a maker of flameproof products) and go all the way with it.
