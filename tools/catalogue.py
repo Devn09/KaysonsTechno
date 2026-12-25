@@ -10,27 +10,27 @@ A range may carry "image" (landscape) and "alt" for its sheet.
 """
 
 GROUPS = [
-    {"id": "enclosures", "title": "Enclosures", "image_wide": "assets/products/group-enclosures.webp",
+    {"id": "enclosures", "title": "Enclosures", "image_wide": "assets/pictures/wide-enclosure.webp", "style": "--pos: 74%",
      "alt": "Kaysons flameproof enclosure with operators and lamps fitted in the cover",
      "lead": "Flameproof and increased-safety housings, from junction boxes to complete control stations."},
-    {"id": "cable-glands-accessories", "title": "Cable glands and accessories", "image_wide": "assets/products/group-gland.webp",
-     "alt": "Kaysons cable gland taken apart along its axis",
+    {"id": "cable-glands-accessories", "title": "Cable glands and accessories", "image_wide": "assets/pictures/wide-gland.webp", "style": "--pos: 93%",
+     "alt": "Kaysons M20 cable gland, assembled",
      "lead": "Everything that completes a cable entry: glands, adaptors, reducers, elbows and plugs."},
-    {"id": "plugs-sockets", "title": "Plugs and sockets", "image_wide": "assets/products/group-plug.webp",
+    {"id": "plugs-sockets", "title": "Plugs and sockets", "image_wide": "assets/pictures/wide-plug.webp", "style": "--pos: 92%",
      "alt": "Plug withdrawn from its socket",
      "lead": "Power connections for portable and maintenance equipment in the hazardous area."},
-    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories", "image_wide": "assets/products/group-operators.webp",
-     "alt": "Indicator lamp, a push button, a selector switch and an emergency stop on a cover",
+    {"id": "cover-mounting-accessories", "title": "Cover mounting accessories", "image_wide": "assets/pictures/wide-lamps.webp", "style": "--pos: 86%",
+     "alt": "Green indicator lamp fitted in an enclosure cover",
      "lead": "The operators and lamps that turn an enclosure into a control station."},
-    {"id": "sensor-heads", "title": "Sensor and connector heads", "image_wide": "assets/products/group-head.webp",
-     "alt": "Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries",
+    {"id": "sensor-heads", "title": "Sensor and connector heads", "image_wide": "assets/pictures/wide-head.webp", "style": "--pos: 76%",
+     "alt": "Kaysons sensor head with screwed cover and twin cable entries",
      "lead": "Termination heads for temperature sensors and heating elements."},
 ]
 
 RANGES = [
     {
         "id": "ex-d-enclosures", "group": "enclosures", "title": "Flameproof enclosures Ex d",
-        "image": "assets/products/sheet-enclosure.webp", "alt": "Kaysons flameproof enclosure, cover bolted to the body",
+        "image": "assets/pictures/sheet-enclosure.webp", "alt": "Kaysons flameproof enclosure, cover bolted to the body",
         "lead": "Cast and fabricated enclosures for junction boxes, control stations, motor starters and instrument housings.",
         "text": "Body and cover are machined to form the flameproof joint, and cable entries are threaded directly into the enclosure wall.",
         "features": ["Aluminium alloy or stainless steel", "Viewing windows and hinged covers", "Push buttons, switches and lamps fitted in the cover"],
@@ -42,7 +42,7 @@ RANGES = [
         "features": ["Empty enclosures and terminal boxes", "Terminal quantity and size set by the application"],
     },
     {
-        "id": "cable-glands", "image": "assets/products/sheet-gland.webp", "alt": "Kaysons cable gland taken apart along its axis", "group": "cable-glands-accessories", "title": "Cable glands",
+        "id": "cable-glands", "image": "assets/pictures/gland-parts.webp", "alt": "Kaysons cable gland taken apart along its axis", "group": "cable-glands-accessories", "title": "Cable glands",
         "lead": "Glands for armoured and unarmoured cables.",
         "text": "A gland retains the cable, seals on its sheath and carries the type of protection of the enclosure through the entry.",
         "features": ["Double compression: sealed on the inner and the outer sheath", "Selected by cable diameter"],
@@ -84,19 +84,19 @@ RANGES = [
         "features": ["Breathing and draining in one device"],
     },
     {
-        "id": "plugs-and-sockets", "image": "assets/products/sheet-plug.webp", "alt": "Plug withdrawn from its socket", "group": "plugs-sockets", "title": "Plugs and sockets",
+        "id": "plugs-and-sockets", "image": "assets/pictures/sheet-plug.webp", "alt": "Plug withdrawn from its socket", "group": "plugs-sockets", "title": "Plugs and sockets",
         "lead": "Plug, socket and switch-socket assemblies for portable and maintenance equipment.",
         "text": "Switch-socket arrangements isolate the contacts before the plug is inserted or withdrawn.",
         "features": ["Wall-mounted sockets with matching plugs", "Current rating and number of poles to requirement"],
     },
     {
-        "id": "cover-mounted-devices", "image": "assets/products/sheet-operators.webp", "alt": "Operators and lamps on a cover", "group": "cover-mounting-accessories", "title": "Cover mounting accessories",
+        "id": "cover-mounted-devices", "image": "assets/pictures/lamps.webp", "alt": "Operators and lamps on a cover", "group": "cover-mounting-accessories", "title": "Cover mounting accessories",
         "lead": "Push buttons, selector switches and indicating lamps fitted through an enclosure cover.",
         "text": "Each device passes through the cover on a joint that maintains the type of protection, and acts on a contact block or lamp unit inside.",
         "features": ["Push buttons and selector switches", "Indicating lamps"],
     },
     {
-        "id": "connection-heads", "image": "assets/products/sheet-head.webp", "alt": "Kaysons sensor head with its screw cover and seal ring lifted off the body, showing the twin cable entries", "group": "sensor-heads", "title": "Sensor and connector heads",
+        "id": "connection-heads", "image": "assets/pictures/sheet-head.webp", "alt": "Kaysons sensor head with screwed cover and twin cable entries", "group": "sensor-heads", "title": "Sensor and connector heads",
         "lead": "Connection heads for resistance thermometers, thermocouples and heaters.",
         "text": "The head houses the terminal block at the end of a sensor or heating element and provides the cable entry.",
         "features": ["RTD, thermocouple and heater terminations", "Multipurpose heads for general terminations"],

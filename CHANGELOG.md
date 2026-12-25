@@ -1,3 +1,15 @@
+# Version 13 — 25 December 2026
+
+Requested: the 3D models of version 12 looked computer-made, the site too plain, its layout and text not good enough; make it dark and cinematic, on the level of apple.com. The look was approved from still pictures and a short clip before the site was built.
+
+- The products are no longer drawn live by the browser. They are photo-real film frames, calculated from the Kaysons CAD files with a light simulation (Blender Cycles): the enclosure, the M20B cable gland and the Type B sensor head.
+- Home: the scroll moves the films. From the first screen into the glowing lamps; the cover screws come out and the enclosure opens on its wiring; the gland comes apart into its ten parts. Then the plug, the sensor head, the works, approvals. One short line of text per screen. On the first screen, a mouse still looks inside the enclosure.
+- About: the five process stages play short films: a design screen, a pour, a face mill at work, powder coating, an insulation test.
+- Products: the picture accordion stays, with the new pictures.
+- Black, white and Kaysons red; Inter as the only typeface; Apple-like spacing, round buttons, short text.
+- No WebGL any more: `stage.js`, `process.js` and `assets/models/` are gone, `film.js` plays the frames. It runs on every phone and PC browser, and from a folder.
+- Upright films of their own for phones.
+
 # Version 12 — 25 December 2026
 
 Requested: version 11 was too bold; the way one product becomes the next was liked, but quieter; a different concept; the supplied M20B cable gland to be used on the site; the process stages to show the work they describe.

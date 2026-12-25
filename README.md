@@ -1,6 +1,6 @@
 # Kaysons Techno Equipments Private Limited — website
 
-Version 12, 25 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries. The home page and the About page draw the KJC enclosure live in the browser with WebGL 2.
+Version 13, 25 December 2026. Static HTML, CSS and JavaScript for GitHub Pages; no build step and no external libraries.
 
 To look at it on a PC before publishing: extract the whole zip to a folder first, then open `index.html` from that folder. Opening `index.html` from inside the zip shows a bare page, because the stylesheet and scripts are not extracted with it.
 
@@ -10,37 +10,34 @@ Replace the previous website files as a complete set (delete the old files first
 
 | File | Content |
 | --- | --- |
-| `index.html` | The live enclosure at night; the five product groups, each in the light of a later hour; the enclosure opening; the works; approvals and industries |
+| `index.html` | Three films moved by the scroll (into the lamps, the enclosure opening, the gland coming apart), plug, sensor head, the works, approvals |
 | `products.html` | The five product groups as an image accordion; each range opens as a side sheet laid out like a data sheet: highlights, description, technical data |
-| `about.html` | The works photograph, Kaysons in four figures, the company, the five-stage process worked by clicking, each stage a live scene of that work, quality and approvals |
+| `about.html` | The works photograph, Kaysons in four figures, the company, the five process films worked by clicking, quality and approvals |
 | `contact.html` | Contacts, the three-step technical enquiry form, a link to the fillable PDF requirements form (`assets/docs/`), map of the works |
 | `legal.html`, `404.html` | Privacy and terms (footer link); page not found |
 
-Scripts: `kaysons.js` runs on every page; `stage.js` (the live 3D stage) with `home.js` on the home page, and with `process.js` (the five process scenes) and `about.js` on the About page. The models are in `assets/models/`.
+Scripts: `kaysons.js` on every page; `film.js` (the film player) with `home.js` on the home page and `about.js` on the About page. Films: `assets/film/<name>/000.webp` and on, upright versions for phones in the `-tall` folders. Pictures: `assets/pictures/`.
 
 ## The look
 
-Slate, white and one small red mark; all other colour comes from the sky of the hour (`[data-hour]` in `kaysons.css`: night, dawn, morning, noon, afternoon, dusk). The hour of each product group is set in `HOUR` in `tools/build_site.py`, the light on the models in `HOURS` in `stage.js`. One typeface, Barlow (`assets/fonts/`). No picture carries a caption or a series name.
+Black, white and one Kaysons red. One typeface, Inter (`assets/fonts/inter-latin.woff2`). One product and one short line per screen. No picture carries a caption or a series name.
 
 ## What moves, and how it degrades
 
-- Home page, first screen: the light comes up on the enclosure in about two seconds. Dragging (or swiping sideways) turns it; with a mouse, moving over it shows the inside.
-- Home page, products: the section holds still while the scroll goes through the five groups; the hour changes and one product turns into the next. The bar at the bottom jumps to a group.
-- Home page, "Made under one roof": the enclosure opens with the scroll.
-- About page: nothing follows the scroll. "From drawing to final test" plays its five scenes until the visitor takes over by click, arrows, Play/Pause or arrow keys; the chosen scene then repeats.
-- Everywhere: the header steps aside while reading down; headings rise line by line; the page change is a soft dip into the night colour; mouse wheels glide.
-- Without WebGL 2, with "reduce motion" on, or if a model cannot load, the pages show still pictures in plain sections. Without JavaScript everything stays readable.
-- On a slow graphics chip the live picture lowers its resolution by itself.
+- Home: each film section holds the screen still while the scroll plays its frames. How long it holds is the fourth number in the `film(...)` calls in `tools/build_site.py`; when a line of text comes and goes is its `data-at` (appear from, to; leave from, to, as shares of the scroll).
+- Frames load as their section comes near: first a coarse pass, then the rest, so the film moves early on a slow line.
+- About: nothing follows the scroll. The five films play until the visitor takes over by click, arrows, Play/Pause or arrow keys.
+- With "reduce motion" on, or without JavaScript, still pictures stand in for the films and everything stays readable.
 - Keep new CSS in rem: the root size grows with large windows.
 
 ## Before publishing
 
 1. Enquiry form: it sends directly only after EmailJS and the captcha are set up; `SETUP_EMAILJS_ANALYTICS.md` has the steps. Until then it prepares an email for the visitor to send.
-2. Models: the enclosure (`KJC H.step`), the sensor head (`Type B.step`) and the cable gland (`M20B.step`) come from Kaysons CAD. The enclosure's cover operators and internals are generic stand-ins, and the plug and socket and the operator panel shown for the other groups are stand-in models until their CAD files or photographs are supplied. On the sensor head, four thread flanks inside the two cable entries could not be converted and are drawn as plain bores. By request, no picture says which of these it is. The Design scene shows the overall width and height of the enclosure's flange, 281 and 376 mm, read from the STEP file; remove the two `dim(...)` calls in `process.js` if they should not be public.
+2. Pictures: the enclosure (`KJC H.step`), the sensor head (`Type B.step`) and the cable gland (`M20B.step`) come from Kaysons CAD. The operators on the cover and their labels (RUN, TRIP, START, STOP, LOCAL OFF REMOTE, EMERGENCY STOP), the wiring and devices inside, the plug and socket and the equipment in the process films are models made for this site. Materials and colours are assumed: light grey powder coat, nickel-plated brass glands, bare cast sensor head. The design screen shows the overall width and height of the enclosure's flange, 281 and 376 mm, read from the STEP file. By request, no picture says any of this.
 3. Technical data on the range sheets (`DATA` and `HIGHLIGHTS` in `tools/catalogue.py`) states only what holds for a whole range. Check each line against the current certificates before publishing, and add model-specific data (marking, IP rating, ambient range, sizes) where a certificate covers it.
 4. Approvals on the home and About pages: IECEx, ATEX, JPEx, PESO, DGMS, EIL. Show only those currently held; JPEx is set in type until its artwork is supplied.
 5. Seven range sheets on the products page still have black photograph slots; they are labelled "Product photograph". Supply them as described in `CONTENT_GUIDE.md`.
 
 ## How the pages are produced
 
-The pages are generated by `tools/build_site.py` from `tools/catalogue.py`. To regenerate, from the site folder: `python tools/build_site.py .` (Python 3, no packages). `tools/render/` holds the scripts that made the enclosure pictures; they are not needed to run the site. `tools/stage/` holds the scripts that turn a STEP file into the models the live stage draws.
+The pages are generated by `tools/build_site.py` from `tools/catalogue.py`. To regenerate, from the site folder: `python tools/build_site.py .` (Python 3, no packages). `tools/film/` holds the scripts that made the films and pictures (Blender 5 as the Python module `bpy`); they are not needed to run the site, and the STEP files they read are not in this package.
